@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreV Commission</title>
+<meta name="claude:search" content="A commission estimator for a sales team. A sales rep picks a month, adds the deals they expect to close and sees the estimated commission, progress to target, and what one more deal would add. Navy header with a progress track, white cards.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09193A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* CoreV colours: change them here and the whole page follows */
+:root{color-scheme:light;--navy:#09193A;--hyper:#1D0FD3;--electric:#5294FF;--light:#82D3FF;--coral:#F04E23;--ink:#09193A;--soft:#55607A;--line:#E1E4EC;--bg:#F6F6F4;--r:22px}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.fig{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.015em}
+.fig,.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--electric);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+
+/* buttons and fields */
+.btn{min-height:46px;border:0;border-radius:14px;padding:0 20px;font-weight:500;background:var(--hyper);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{background:#160BA8}
+.btn.quiet{background:#EEF3FF;color:#1A2F78}.btn.quiet:hover{background:#DFE8FF}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.btn:disabled{opacity:.55;cursor:default}
+.field{display:block;font-size:14px;color:var(--soft)}
+.field input,.field select,.row select,.row input[type=text]{display:block;width:100%;height:46px;margin-top:5px;border:1px solid #C6CCDA;border-radius:12px;background:#fff;padding:0 12px;font-size:16px;color:var(--ink)}
+.row select,.row input[type=text]{margin:0;height:44px}
+
+/* sign-in */
+.gate{min-height:100vh;min-height:100dvh;background:var(--navy);color:#fff;position:relative;overflow:hidden;display:grid;align-items:center}
+.gate .in{position:relative;width:100%;padding-block:40px}
+.gate img{height:52px;display:block}
+.gate h1{font-size:clamp(36px,5.4vw,62px);max-width:11em;margin-top:44px}
+.gate p{color:#C9D3EA;max-width:34em;margin-top:18px;font-size:17px}
+.gate .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.gate .btn{background:#fff;color:var(--navy);min-height:52px}
+.gate .btn:hover{background:#E6EEFF}
+.gate .btn.quiet{background:#ffffff1f;color:#fff}.gate .btn.quiet:hover{background:#ffffff33}
+.gate .err{background:#fff;color:#8A2208;border-radius:14px;padding:14px 18px;margin-top:22px;max-width:40em}
+.gate small{display:block;color:#A9B6D6;margin-top:40px;font-size:14px}
+.rays{position:absolute;inset:0 0 0 auto;height:100%;width:min(62%,820px);pointer-events:none;overflow:visible}
+
+/* top band */
+.top{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding-block:22px 150px}
+.top .in{position:relative}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar img{height:42px;display:block}
+.bar>span{color:#C9D3EA;font-size:15px;border-left:1px solid #ffffff40;padding-left:16px;line-height:30px}
+.bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:15px}
+.bar nav button{min-height:44px;background:#09193acc;border:1px solid #ffffff4d;border-radius:12px;color:#fff;padding:0 14px}
+.bar nav button:hover{background:#1B2E5C}
+.month{display:flex;align-items:center;gap:8px;margin-top:34px}
+.month button{width:44px;height:44px;border-radius:12px;border:1px solid #ffffff4d;background:#09193acc;color:#fff;display:grid;place-items:center}
+.month button:hover{background:#1B2E5C}
+.month h1{font-size:clamp(24px,3.4vw,32px);font-weight:500;min-width:8.4em;text-align:center}
+.big{margin-top:20px;font-size:clamp(50px,9vw,92px);font-weight:500;letter-spacing:-.03em;line-height:1}
+.big small{font-size:.36em;letter-spacing:0;margin-right:.3em;color:#C9D3EA;font-weight:500}
+.say{margin-top:12px;color:#DCE4F5;font-size:17px;max-width:min(38em,54%);text-wrap:pretty}
+.say b{font-weight:600;color:#fff}
+
+/* cards */
+.card{background:#fff;border-radius:26px;box-shadow:0 0 0 1px #09193a0f;padding:24px}
+.card h2{font-size:21px}
+.card>p,.hint{color:var(--soft);font-size:15px;margin-top:6px}
+.track{position:relative;z-index:1;margin-top:-112px;box-shadow:0 24px 60px -28px #09193a66,0 0 0 1px #09193a0d;padding:26px 26px 22px}
+.track header{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:baseline}
+.track header b{font-weight:600}
+.rail{position:relative;margin-top:44px;padding-bottom:58px}
+.lane{height:58px;border-radius:16px;background:#ECEFF6;overflow:hidden;display:flex}
+.lane i{height:100%;display:block;border-right:2px solid #fff;flex:none;transition:width .25s}
+.lane .won{background:var(--navy)}
+.lane .exp{background:repeating-linear-gradient(-45deg,var(--electric) 0 9px,#79ADFF 9px 18px)}
+.lane .over{background:repeating-linear-gradient(-45deg,var(--coral) 0 9px,#FF7A54 9px 18px)}
+.mark{position:absolute;top:-10px;height:78px;width:0;border-left:2px solid var(--navy)}
+.mark span{position:absolute;bottom:100%;left:0;translate:-50% 0;white-space:nowrap;font-size:14px;font-weight:600;padding-bottom:3px}
+.mark.minor{border-left:2px dashed #8E97AD}.mark.minor span{font-weight:500;color:var(--soft)}
+.zone{position:absolute;top:70px;font-size:14px;color:var(--soft);line-height:1.3;padding-right:8px}
+.zone b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.zone.off{opacity:.62}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid var(--line);padding-top:18px}
+.split div{font-size:14.5px;color:var(--soft)}
+.split .fig{display:block;font-size:25px;color:var(--ink);margin-bottom:3px}
+
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.pay div{border-radius:18px;background:#F3F5FA;padding:16px 18px;font-size:14.5px;color:var(--soft)}
+.pay b{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-top:2px}
+.pay .fig{display:block;font-size:29px;font-weight:500;color:var(--ink)}
+.pay .yes{background:#E2F5EC}.pay .yes,.pay .yes .fig,.pay .yes b{color:#0B5B36}
+.pay .wait{background:#FFE9E1}.pay .wait,.pay .wait .fig,.pay .wait b{color:#8A2208}
+.row .pill{margin-top:4px;white-space:normal}.row .sub+.pill{margin-left:8px}
+.lab small{display:block;color:var(--soft);font-size:13.5px;font-weight:400}.lab td{vertical-align:top}.lab select{height:44px;border:1px solid #C6CCDA;border-radius:10px;background:#fff;padding:0 10px;font:inherit;color:inherit;max-width:100%}
+.aiplan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;align-items:end;border-top:1px solid var(--line);margin-top:22px;padding-top:20px}.aiplan h3{grid-column:1/-1;font-size:18px;font-weight:600;margin:0}.aiplan .chk{grid-column:1/-1}.aiplan select{width:100%}.aiplan output{grid-column:1/-1;font-size:16px}.aiplan output b{display:block;font-size:24px;font-weight:500}
+#aiS tfoot td{border-top:2px solid var(--navy);font-weight:500}
+#teamW tfoot td{border-top:2px solid var(--navy);font-weight:500}
+
+main{padding-bottom:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.side{display:grid;gap:18px}
+
+/* deals */
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 138px 44px;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.rows{margin-top:16px}
+.row>:nth-child(1){grid-area:1/1}.row>:nth-child(2){grid-area:1/2}.row>:nth-child(3){grid-area:1/3}.row>:nth-child(4){grid-area:1/4}
+.row strong{font-weight:500;overflow-wrap:anywhere;display:block}
+.row .sub{font-size:14px;color:var(--soft)}
+.row .more{grid-area:2/2/auto/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px;color:var(--soft)}
+.row .amt{text-align:right}
+.row .amt .fig{font-size:18px;font-weight:500}
+.row input.amtin{text-align:right}
+.row.off strong,.row.off .amt{opacity:.5}
+.tick{appearance:none;width:26px;height:26px;border:2px solid #8E97AD;border-radius:8px;background:#fff;margin:9px;cursor:pointer;display:grid;place-items:center}
+.tick:checked{background:var(--hyper);border-color:var(--hyper)}
+.tick:checked::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 3px 3px;rotate:-45deg;margin-top:-4px}
+.lock{width:44px;display:grid;place-items:center;color:var(--navy)}
+.x{width:44px;height:44px;border:0;background:none;border-radius:12px;color:#6B7590;display:grid;place-items:center}
+.x:hover{background:#FFEDE7;color:#B23210}
+.empty{padding:26px 0 10px;color:var(--soft)}
+.add{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.add form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.add form .wide{grid-column:1/-1;display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chk{display:flex;align-items:center;font-size:15px;color:var(--ink)}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:14px;padding:3px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:14.5px}
+.quick button:hover{border-color:var(--electric)}
+
+/* what if */
+.what{background:var(--hyper);color:#fff}
+.what p{color:#D9D7FF}
+.what .fig{font-size:44px;font-weight:500;margin-top:16px}
+.what input[type=range]{appearance:none;width:100%;height:44px;background:none;margin-top:10px;cursor:pointer}
+.what input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:#ffffff59}
+.what input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:#ffffff59}
+.what input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px #0006}
+.what input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0}
+.what :focus-visible{outline-color:#fff}
+.goal output{display:block;margin-top:16px;font-size:16px}
+.goal output b{font:600 27px/1.2 Outfit,sans-serif;display:block}
+
+/* months */
+.months{display:grid;grid-template-columns:repeat(var(--n,8),minmax(74px,1fr));gap:8px;margin-top:22px;overflow-x:auto;padding:3px}
+.months button{border:0;background:none;border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.months button:hover{background:#F1F4FB}
+.months button[aria-pressed=true]{background:#EEF3FF;box-shadow:inset 0 0 0 2px var(--electric)}
+.months .col{height:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:min(52px,100%);margin:0 auto}
+.months .col i{display:block;border-radius:8px}
+.months .col .w{background:var(--navy)}.months .col .e{background:repeating-linear-gradient(-45deg,var(--electric) 0 7px,#79ADFF 7px 14px)}
+.months .num{font-weight:600;font-size:14px}
+.months small{font-size:13px;color:var(--soft)}
+.months .col .p{background:repeating-linear-gradient(-45deg,var(--coral) 0 7px,#FF7A54 7px 14px)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:14px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;background:var(--k)}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th{font-weight:500;color:var(--soft);font-size:14px;text-align:left;padding:8px 10px 8px 0}
+td{border-top:1px solid var(--line);padding:11px 10px 11px 0;vertical-align:middle}
+.r{text-align:right}
+.pill{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13.5px;background:#EEF3FF;color:#1A2F78;white-space:nowrap}
+.pill.ok{background:#E2F5EC;color:#0B5B36}.pill.warn{background:#FFE9E1;color:#8A2208}
+.find{height:46px;border:1px solid #C6CCDA;border-radius:12px;padding:0 14px;width:min(100%,280px);font-size:16px}
+.headline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:end}
+.rules{columns:2;column-gap:44px;margin-top:14px;padding-left:20px;font-size:15.5px}
+.rules li{break-inside:avoid;margin-bottom:9px}
+.note{background:#FFF4EF;border-radius:16px;padding:14px 18px;margin-top:18px;font-size:15px;color:#6E1D08}
+.sample{background:var(--coral);color:#fff;font-weight:500;font-size:15px;background:#C93A12}
+.sample .in{padding-block:9px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sample button{border:0;background:none;color:#fff;text-decoration:underline;min-height:44px;font-weight:500;padding:0}
+.mt{margin-top:18px}
+footer{margin-top:44px;padding-block:22px 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--navy);color:#fff;border-radius:14px;padding:12px 20px;font-size:15px;z-index:9;max-width:92vw;box-shadow:0 16px 40px -12px #0009}
+
+/* manager */
+.team td input[type=text]{height:44px;width:118px;border:1px solid #C6CCDA;border-radius:10px;padding:0 10px;text-align:right}
+.team td select{height:44px;border:1px solid #C6CCDA;border-radius:10px;background:#fff;padding:0 6px}
+.team td:first-child{width:46px}
+.pick{height:44px;border:1px solid #C6CCDA;border-radius:10px;background:#fff;padding:0 10px;font:inherit;color:inherit}
+#ovT tfoot td{border-top:2px solid var(--navy);font-weight:500}
+#ovT small{display:block;color:var(--soft);font-size:13.5px}
+.team small{display:block;color:var(--soft);font-size:13.5px}
+.link{border:0;background:none;color:var(--hyper);text-decoration:underline;min-height:44px;padding:0 4px;white-space:nowrap}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(560px,92vw);color:var(--ink);box-shadow:0 40px 90px -20px #09193a99;margin:auto}
+dialog::backdrop{background:#09193aa6}
+dialog h2{font-size:24px}dialog p{margin-top:12px}dialog ul{margin:14px 0 0;padding-left:20px}
+dialog .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.rules{columns:1}}
+@media(max-width:620px){
+  .rays{width:70%;right:-52%}.bar img{height:36px}.bar>span{display:none}.top{padding-bottom:140px}
+  .month h1{min-width:0;flex:1;text-align:left;order:-1}.card{padding:20px 16px;border-radius:22px}
+  .track{padding:22px 16px 18px}.split{grid-template-columns:1fr;gap:12px}.split div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.split .fig{order:2;font-size:20px;margin:0;white-space:nowrap}
+  .row{grid-template-columns:44px minmax(0,1fr) 44px}.row>.amt{grid-area:2/2/auto/4;text-align:left}.row>:nth-child(4){grid-area:1/3}.row input.amtin{text-align:left}.row .more{grid-area:3/2/auto/-1}
+  .zone{font-size:13px}.zone b{font-size:14px}.mark.minor span{display:none}.zone.hideS{display:none}
+  .add form{grid-template-columns:minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding:12px 0}.stack td{border:0;padding:2px 0}
+  #pipe td:nth-child(1),#past td:nth-child(1){grid-area:1/1;font-weight:500}#pipe td:nth-child(4),#past td:nth-child(4){grid-area:1/2;font-weight:500}#pipe td:nth-child(3){grid-area:2/1;color:var(--soft)}#pipe td:nth-child(2){grid-area:2/2;text-align:right;color:var(--soft)}#pipe td:nth-child(5){grid-area:3/1/auto/3;text-align:left}
+  #past td:nth-child(2){grid-area:2/1;text-align:left}#past td:nth-child(3){grid-area:3/1;text-align:left}#past td:nth-child(6){grid-area:2/2/span 2/auto}#past td:nth-child(5){grid-area:4/1;text-align:left;color:#8A2208}#past td:nth-child(5):empty{display:none}#past td:nth-child(5)::before{content:"Pending "}#past td:nth-child(2)::before{content:"Sales "}#past td:nth-child(3):not(:empty)::after{content:" of target"}
+  .say{max-width:none}
+  .pay{grid-template-columns:1fr}
+  .waits td:first-child{grid-area:1/1;font-weight:500}.waits td:last-child{grid-area:1/2;font-weight:500}.waits td:nth-child(2){grid-area:2/1;color:var(--soft)}.waits td:nth-last-child(2){grid-area:2/2;text-align:right}.waits.who td:nth-child(3){grid-area:3/1;color:var(--soft)}.waits tbody td:only-child{grid-area:1/1/auto/3}
+  #ovT tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}#ovT td{text-align:left}#ovT td:first-child,#ovT td:last-child{grid-column:1/-1}#ovT td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:400}#ovT tfoot td[data-l=""]:not(:first-child){display:none}#ovT tfoot td{border-top:0}
+  .lab tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.lab td{text-align:left}.lab td:first-child{grid-column:1/-1}.lab td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:400}.lab tfoot td{border-top:0}
+  .aiplan{grid-template-columns:1fr}
+  .team tr{grid-template-columns:46px minmax(0,1fr)}.team td:not(:first-child){grid-column:2;text-align:left}.team td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.team td:first-child{grid-row:1/3}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <svg class="rays" viewBox="0 0 820 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#1D0FD3" d="M330-20h96l220 230-220 230h-96l220-230z"/><path fill="#5294FF" d="M470-20h58l220 230-220 230h-58l220-230z"/><path fill="#82D3FF" d="M572-20h30l220 230-220 230h-30l220-230z"/></svg>
+  <div class="in">
+    <img src="data:image/webp;base64,UklGRuIsAABXRUJQVlA4TNUsAAAvB0InEP8nFkzmLx1C7/zP/wQkdJw36OP/W7Wc5lvr3Jl4gsVJmpAQ3NrgLi0uRVN34yluVVyeFopTL1TRQgsUd29IcCeOxz2TzD17rfXHuXPPnTspmeen329E/ydAOr2l36CRG26x3S57H3LwIYfuu9tOW2w0ethaPaRmRnSyUhqplM5V6XwVqHSmSpEqq1WFdKyQ1apC/tMrBCqdqIX+G+/z5bN/+/eHn5/63tyFS9oBrFg4//0Zrz5953UXfe+QbQYLAG1Etv3RRxyJow8dIFqpsemEI48+AiR59CFri1YgKkOPOuLwI3BkaWC0aDOoDDjsqCMbecTRW9Y1+PCjjlwtYnAZAfoecPSRq8OjMFY0q2+LYw7HkXUewWM+3as+7nvUZ484cvV61EFrq2jWGei1+TeueXzKvPao21mvLZk1+a8n7jpAAGgJxX7vrFzBtqWXtkitLV9ctWI5SLJt6VX9pKICrHv7yhWNXI77NhDtNAA9r1i2oqErp+4kHapgn3ltK1aLSz4jKmXHTGlbsVpsO06g9Z2/cjlW1AmunDS0viGvti1bvmL12jZzM2mEArXW3unMxxanqOn11DTASYAkseKVaw4eLkXNBFAURD+7JAzkz3ooJFPBjlPDSYCkXdxDFICMfigafN9AATRjo5SEoMdFFg104/t7Kur59NJYPeb7NmCDGbGaPF7KXhAO1v9yiUFvhnN1+8FmggyN2ui/7l0SpAOFzgRAMn/uZ7v2FCgKmdT+8sJC+096aFGwx4xwJiOd+Vmtohkg456M5KWMzlsGCRRokIoCkv1klVsj8MGhUmdhyWqiuo9k9Sll9PTw1QF4XKnzwlCPky+VeT2SrV6c720qijIKKY678HUPJpizKQGSH928dyY1tYZCvrcsSK44SQBkFZUDPwqHwZOj7SQBNINs+kpYOSd43Vqi0uhMBcBxy92iNMCFnxftPhr+01nRoTUH4AC57PptBVCprQKc2u6GaPt6oYWCoxZFMiSjc8m3BcigMv71MHgJkOSveknnfGN5NDJx+del7tXcqDWI9zdrhCA7YmIw0QGwWVFIMH7w4/XqAFTwk3ZzxIIviGYQpXxlgSMIJnDBFwSZCrDbtMhLgChe3FuyTvj8/DB6OS47TqDdPwoIMOhni8JAemqimgY34q7xAihQA9Lz5yk88YNDREUziv7X8nAj3RI/OlQARSb7fRhGRx2swZU/7SHQDCUUAhUcMjscJQCSK39SEe0OygjZ+J5gHl152mcFqFXs86vwBM7aS1SKenpuDBJIfHd/ARSCw+aHg2UBrjpVRaWsZgJgr3fDWRYE7cIWhdTdTZOpqIyfHI6uZNVY/J0WqVNlwJ/CLXH6TlJUyc5d6QgSAKfsLLW/vDgaAa44VqUcBNjt7UilkOj2iz6aSTeQQrDNqzQSXSk5F327oCggw6Dbwgm+9ElRUUB6X5EcCJLG17cWQCGVY1eElzI6F3xeAK0PyLD1C+G5lSGc1/UXlW6iTZ8NZxcHwcXH1KOCkXeF0zhxY4EKgP6/CkPB85i8pQCZip6RRykQ4EdHSGmVTZ4Jo6MUeMNAKd9NAwy8g06UQodE/QXULkEk8J2d6kBGjHosDOBTIwXQDLLO9eFETT45TqCZoOWcVY5APSQA4/v7iIoCHahg7MNhiSUdAO8cKtok3jXbmwNd0rqIdy5RBp1tfK+AOvSiZB7la1gyT856AcA85bBSBMGHh4pKvZtODrfEu0cIskoGDL09PDlJJj4wQpCR2vdnFkxeV9E4bWdBRmoNbZGhtwfpJZByxGNjBJk2g4Fd0/eXkg3qqqcItKmGTo9O91TCnJ0+e3OBZnV8eqE3pGNU2xZ8OGvqFHL6B/NXVC1IOthY4ByV+rd9hcnBWwZKMcPo+8JYBPiPwQJApedvgs5y4CvjBYCiAAy8KYxlATqf2UyaxICHb7ylK96wlUDRac/f/PdbuuCtB4g219pX/uPmWzr15sfavQTTv2+8pXP//ruRgqyOwQ+EwxrgIJdPe+jXp35h/+02GzMEwMiNxu9z9HG/uP31hUE6CZQiP9ypBHaeSqPzb2sJoJVMxj4eDpIAeP16AmQV9PujNQR8cVMBsloDrgtvQHK+vKVokzjy3aWSUZte0BQniHZJAZorI6GdSdljcZStfkG0k7MKRDtQOXalh6Vyxvyla47ech1pYL9xB5376LIwZ2mY8/rWehSCvd8NY+JvBxQg2Oq5MCdBJv62v0AzwZCbwkuByOOZsQKFQKXvVSka6Hm8tYMUtRno+W6ishrUTEY3BFDp+p3WhLstqstBtn9Omlhl4FNhTHkZpz3znVGtAmTUmiQJoMJMAAw89O8rogE5YukeonVkAnz2w3BDuri3KEQrst3rYSScydIveohWIBhxf5T3BOODo0QzAXBBbt4AcvoegqxClfKrFQWa4KSuoVjNqOxabtUxTaCo46vVIN3q88R3ThkkgIoWRQUKQAAFCkCPg58MGpC8PsR1LaKoVftz88KN+Tk9BJoRsvPUcHMW0/mtohBg1KPhZUgQvHOoZESPn6Rw1g+Qxg8PEECBZql2ldKNU+kCsnrRTPZYUhcdbJ8g2ml1au+7wtnAZ3YSZCqd2aIy6ndVN0c9NAdnbi0qdaoA31gcBm87vVVq7/9uJBbNl59REQAqWz4VDTXetJ5o68krHFEKifOPEEClsf9xThRkXaCBXSwj9lhan4HVzzWRyk7zo6yb86FxApXOrSik3y/CWD9Iz08SQNFBMTu5LXLG0mNrqODoOeGFlEfbdwsAxr8U3gAAvx8g31kaeTRy8TdFBZl2EwE/CiuVxwubSuerAOj5O0c53jFAoFldqPy4ah6c/5UO8MWF4SANziVfraGy49th5Uj6JV9dSEc5cMX3BYB2H/W/K7wMsWhvaVHRTgKggk/8O7wuFqZvXkYFvf4798SYc1QhE+h3l4axmPucCQKoAPtOj9LJSF/VZika6KtObxFoRkp30VbTo7TzKkHGJsHnlzpKkNXPNwB9rw6H8b39BAoBKqevCDpIgHP2F21RUTlsduReH8CieX0wN6ed10MKQDPtLpk2dzOdLKhok36MOXK5Wxm+s6VAIU064O6wMs5LytQc8IcgnW/vIbUrZ+bhRpLOmXtIBkDliwujRINhxUt7ClQ6sWGVrKmb6hRBpmAzfpz5qZuX+nWPZsLX8gbc3UNQDkNuCEfiG+Nroe/F5qiRxxu7SAHyzcXh6DQSib/uL11hV1FZDTboJIHKavA/W68/haHM8iNFpVlVMHpGeKk3BzdCZfDdkeB8bjOpqADo99uoQYDPbykqAConrwjrNAf453Wk+byQaVM31cmCTJvzY8zAB0s5p4yV5lWB/r0B87ZsDEY+FInOJzaSrIC1/xIdGieOExUA2Q/z6PRk/Md60umNoFd3kay5FWiekyRrZuXHktEvlALvbm0u/LgB1f0EWg6CzZ4Ig/P+UaIABEP+HlYLfGCMQDNI5aJV4SQaBxjvGimAovny6y+6pJl/fsWR0tiGgI9eeMkvLr6kKS8GLv9u68eSraeHoy6Al4o2DzSTo6pR1vElUWnslq+E0XnbIMlUAAy7N+q8fbhkALTvlY6ANQ6JT4wWqHR2Q7rgH6DN0vSP9/lYstvccjihuSA7LCjHExqkgu3fCHoefxsotUc/0VHiTetKQQb8ls7kDQOf3Uy6jDd34q+bCTBvVgMf/Hiy79Jy+ZFNlQHjZpQy/rRBxX2msZqCv+9XCxv/O6wGnH8cICpQWfuWSHmDQPLl8dJ1mrzZ2LzAx5XDV5Qxb9+ruVTWf7mU8wJpuMrB7zvC0qW9RAUq2OKV6NDzq/uKCoDhd4SxQeDUXUUB6fz/OM0M8KGPJ1xZbtX2zQUM/ncp4xUCbYxWBMfMC8sTzu5RCzu96TWQJ7uwhwAqGPWgeWOSz9pXMla6pT6/qoQ5V+3QXCqDnm7ANaJZgyjA8VVPFtWvS4f7LnIULDmPLUCwyczwhmDpF6WoGf4DWDfA9s0FDHqmiQCVIbeYI8XL2wugAvS6ZGUK0ok8Xt9ealaOXejRmFW/WUtUoOgWa9+l2dZ/oZTz0k7AgBvCHJyxg2it83KDB83B6XuI1vja4mi4XdZDoNKE3TAHLS+F6sHNNvrNUsbzOqHfr4NunLG3ZCi2nmGOIJmMs/YXFUBlwvywBjmIi3p0U+29sJx9o7lUtvywAT9qXO+Lc4fFB4cJgEyFJy6zai3OPkwAZCoHvB+eGuNVC1/xw0r31LbvhVsdnmg8U5o4U8H+y0s5viVZo85tdyAWfU4UyCj4xtIwkA7jwi8KAK3IbtPDicYQINh2gkDRFbzZyN9KY7scyUf6fSwZ+1op51+0yb4fXiod1qjK6e3miOVfFygEKkctCmdyElz6PYFCVLZ7PYyd6mz7lkrnN8KBhR/NaebZc3/RTEs/moPZRFOSuK3Px5IhT4SjPnLyoObS35Tjkh1EyymExy11BJacoAJUVHDoh2H05ATbTmoRaCWTLV4Kg3dOHnO/3CXo6bs77tLMO+8+tpku22GXXXfGLk0J7LpF5WNJ/1vD6iEIzN1NsqZRwTrPlQLf+YSgHFS+sCQcbP9RiwDIVPaYEUUHkZ/TQwBk2OjxcHa2OWcfIllXyHeQ1WKDvi+rx/9s2c9LkDD+UJtqr+UNeKavNPSY+ZHo6ZxMVACVHd4OA0A3pp+3igqAUQ+FdR5p/PDTol1hN9HV1ikCbZZMBdSPI/jWKq8PMD45SJqo5cpwlrpWS2UqOOS9MLB6eR/JqAJs83KYW4IDdnV/gWaCYf8Kh9XnyUhHqcSpuwr045nW/Fiy++wo3/4FAbQ5gK2nsbTzeNGshEJ2nxrF3w8QzQQqGz0VRTcH/7yWqEBlvRtoLOvmxTLFV7aRzm1MdXV2siBrls79Dzf82fAy4EuDpWl7/CoauHC3ElqBYPybYST/to4gA1Q+8Ug4kYwkb1lHFBCs/bswLwMSJGgoBU7eSLR7qXJNOYK/7N0kKl9cXM74zFBRlNliUpDO24eKFjD87iBpyWm8c5goMkrfKy1KJyf46gO0VI7gk2NFPz6ctCaAo6tROnnbSZloM2CXWUE3rwvGy1skqwsq4x4NJ3n/WFFkorLeTUE6DHQ+OlIUgPS6cFWyBoAzPz3sofByTvLu4aIfG05cIxj6ang5Ljm9VTpUlNMaKtj7jXAilcDig6QOFUBl2CNhdP57E4FmEPT9YzhpuQc4cYxAK5Dsh+2Rp1IOzj1QsOGT0QDQeOvaAu1GwgVhKEE6069HC1QUyIg6aygBUcHax38QzpIg+Nh60rFmEGDYv8IJvrCFqGhG6X910EEA5HNbiYpmxInLw8HSxgXHCIDNJkZy1Ff7hnUEiibaXSoZtbtCBePfCydQwshnvzNYamc1K1mFKgpAir33v21lOBtox4l2VHPg9ZHofH0XUckU0ueiqheKb+4sQAbgGwssRSMXf0OyigrGvxrOBgK/7i+NbtBuorIaXGMBstZrwmmpPpLO9mdO2apnobZC6mwd+YV/Lgw6S8P48jAp2fv3DqSYsZcAUEHlp+3BGuC7u4mKVgRHLoxkXsbyaD9BpdKiAuw+PehWim6XtjbVrl1EUW7UGorKtjOCjlIEyA/vPPOwrUYM6JFJx639hm7y6ZP+9mYeNDbQrfpdKdnnmnCCH+0rKlCg5ZS2oJMg+e6BogLN5OAPwlEuof00ATQDINhvZmPIc3s2jXn7jrJaXHNRQctZQZYDaCC5fMbEO6695MzTvkvyhB9e9JvbnnhrYZCWYI5yxvsH1qGA9D6/6gHOPkYAaCb85pJwGEjnnAkCQCF7zKSR5bDqwhbJCCgrgBz+UXg5o684rbVZHPn3dt5t1y6489prSsUhT0VCORbBDi0nmTxqAiDBMjA3ztlHFAWtMBPwR+3BxMVfEwCaQb40P0i3ZGDb11UyANjx7XCwLHLE5T2l/q/MD4d5fSS47HgBFE1ActGcuV3xwz0kW2NS2f296FQHARZBgI0GjZ7/QDpWCLKTVwbpy74hKgBUDv8w6CAILjtWkKkAn3opjMnL0Px3fUTrUAi+uyQcRAmCS76qgibpomnfNSr95tJwNK5JzQn+sX8dAPTriyIZ204WZBUA+Mw74UQiHW1ntEimorLxv8OcifWbg9evIyr1Zio9Tm4Lp3kJGuceLQ1skHdJVj+9RoXWsy26GgjePVzqnzA3HFY9r1WgmQA7vxXOghvO6yFQQEY9Fs7ylnjHMCmZQaX1/BT0UgTfPahZumh1nzWoYut/t4d3MfCuT0i9GQ6YHU6kS3pKpkJg/GuR0wPJkS5ukUxFZf27wmHwUnx4fdESyKjS45K8IeC03UW7iTSTXmcsCjcH0HwALBn976MEUAACRSZ7zggH+Ov+ohVCsPnkMMAJ8/SbfpoRkIE3hxPm9QHg0+NEgRIKQNa6OpwEyhjfGC8ZtTuomH1pVqSuQSCBbZeuK/Xv+Ho4yevXEQUgGPt4mJMkjNevJwpR6f0nRzQQnLy1NHzA38IJljZO2lxUtHtIIVv/Kw8HuyLItz9fEWQdqWzxcjjBW4eKZhBg5IPhBpJuvH1dqdnrmnASpcDXx4s2SmXgrVH0Ms6nxoh2H2HtU98M5tZ0cM797WYCaIaCCrDh5DDm8dBIgVYgGHx7OGGk5/HgKIEK0PvnKVjOEmftLI0DsP6dYeVI8P5PSGXN48X/SABUsMkvPgh6UwFk2z8+01MyQCs1MpWxj4TT+ORYATQTrPPnMDhJJj69iUAzCM5c5YWyxnf3F5VGqwAY9Ug00sB/DpXuIq1AkG16wRurgg4YkGDeKBiAZCQ554Z9ewmgAmSoPexfkcw5aTOp3e83QU/mJPjSlgLNIDw5dwtHfUZyzpGiWaeojJscXi5PHjesW9Aama4+8s8AWmb0jHInCXR1cH44SrzUbLstqcvN2d5FOh721ZunVYOeiuaohTpJWEIOC3L2Iz/+VEVKr/fPsAS+vrVojR5XGLxoKd7aVmpWvrcsvHzKY9HnpdNVtn4xvLQBiX8cINCsjsXhq0NW9xUo6oKMmRHm9Reg6HoXhHm9yfjysGaCym6Lwus0OFd1Ka0Iem/1ld88vyRqOmEOq9vBmtUpt522y0ABoCWG3RLFqduLSrHPBVHn1D2l9reXRmOXfl87D8BOU6PBV60lHapgv7ZYPfp+UlIzGf1OlC6sDi+K0q8NbSpgrxVR1r8kXVoFQMt6n/ryJXe+PnfpyhSlvX35wplP/PaEvYb3FkAh9avoN194FhMnP76XdHDgxMnPTSI5edLzT+0vUIHK5g88N/HZf0+c9CwnAyCBSZNJ4MRMmlFlz8cnP4tJkwmABEBMxL8BfL6u7Z98btJkTnoWnExg0uRJACcTIAlMmkwAJDBp8iSAkwmQkwBOJkASmDR5EgD+e8cGDL79uYnPTiYwafIkgJz8woTVxLHPT+QkcvKkZzF5EoEX/rpeU6l86onnJpHPTiYBAsC/D+hada+16d4Tjjv7qutuuePux/g477/9tj//6menf+XATw7pIUXNSKI+QPv16cWeoHSgfdCXvVnsB6kB9OzbG72IvmX79JRmVAHAvmV7sWevnr379lPRGplKpXff1WSlDDKgd9/SLbo60Ky1d5++9QLoqU2FrKVP33rRG0Brl1F0pEAG6bi1d991SA7o3VOlQy1KpyogjVRIZys6LVOBSid2gNWroi6VhipWAyQaqc2khPyH1Rr/3///V0MFiP8loFt14Lixa7RjOG7dbhK9ePHceQTXVOd8NHfxBd0lvwznGm3i5d0AWq8oIFpToBAogBpXxbxLfnoOzgZAAiABkABIAiRAEgAJgARAEiABkARIACQAEgAJgCRAAiQBkABIACQAEiBJgARIAiABkABIAiRAEgAJgARAAiABkgBIACQAEgAJgARAAiSBc8+8bFlc0g0AFc0gKsUaUrMAhXQwdYiswQ5ZEJd1BzRWK5C69aqYMVKyNZdPdA/0+68zfsDTzzj9hGNGFcaecsYPNpEKobLLj884tndH0//na/25UXvFzONbBENfCP6+QgH6PB28NuP/nA1/3+2DmbPeWR7MT64Ivpxs0Vaigi+t9A+2lJr/MzZ0DpcetM0nxx/2RPCVkaJ9Hgv+UlTWuSd4Savo/6DN5cLRAmDPebFse1E5LMVHWwoObYtZ24hm/6O2aGPJVDaYGYvGS4b+dwQvyXrdHn6RAPo/aotHCYCvLouJQ0QFhy6OGRvt2hYzNxCVmv8zNmQuV/zgG9/CpR/6R0eoAOh5W/D8vwXPFJX/SRs6OzqcsqcACgiX+fL2eHNoMyhQDyuKhmnNcgp0jgIZSikFKlCgLiVRh6IBVACiAAGBEgCIbofhs6N92mtvYG4svmFTgWaivDGc6WSVjjsBCtYGIAppoBIkpEiSWh8UoqXrAlSgZaWoUmSxwkwhAFS0KEUlWUFBa4pCiipZRZFVBFBRABm6GRbuNQbY5ld53D9YoALssNDjxVHSFA3UUqRKvVqXQhqq9TW8Vk2V0ipdsftgwUYCoPejwS/X6nVL8Fxplr6DR222/Y7bbDCsvxZKqgDoud6obQ/97CF7bj68v9SvEB2y8ZjiBqPBURw5aECrAFpH7w3GjtmgOBrAGGxAYOy4TdhbgAEbYQNg7MBs1Ngxo8eOG95jw003GANs2F/7jdt0ww2AkRVRAUaM3YDccOxGawvQY8y4DceM3RDDFSM32nD02A2xvnYnDJsdizYTlQy/Dl4kWuhxXfgpos0w9ICzb3n67ffnL5gzffIdPzt4cBkV9B3//eseeXvuqvaVSz944fYz915boB1Apf/1702vPQ1Tp7zx5J2/Pmnn/tKhymenzcT0sjNmvTtphKjs9uo70zlt1s0D//jOdM587+Fxv3hv+oyZfOe7su2b786Yzhmv71UY98I702fMnDXzxZ0lwxemz8JM4L2zdKdX3501fSbe/1GlO2H4nFiwiQDo80jwXFHp4PTOURTGnf3vBVH3wieOG1hDIYAK1jv2X++kKDpYnHffl/pJhwoZOzNK+wd3faGnACoA/jsa+2RvUQx6Moordz4jiulLh6QoPtC/7yNR83LRTH4StW9fS3Tdp6Pm3D3kWtb8aFfR7oTZsfDADTcau+N11cgPkZo9rg0/Q7LOoAqG/XSKBy3VS+KJgzIBqAKVfl98Kg+6dZxgZPXe3bVWprJPm1sx1TQ4zKP9+g2kZq9/hbnVToAVE/h70awip3kC8rh4mw/oOeLWYZMjGbhkP/mWJ1gez40UDJ8UVmw7RoAvrAzLE+Jy2Xl+8gSL37VIze6Cj3zVXMzDynBe17+DP0Q6rXOA1mOe8ZQHSlo1Fv64v0AzAba5bVVUc6s3AaDFhz/qX0Mh34lUKlWBeGrrGiNfoZOEIRVrGX8g0IpsPdtTDn9t3F/DnPxwmx/S4MarW0ZN92TJ274i+PYqNyDFU+sIeHe4JcfsT/b4Q1QtORYfKN0KIxZEh/N+MVhq9/xz8CdSaZxC1r1kSZizLis42H7ZWgIVHP0mLTlKGcH8yrVEIVC5NHKvD0g0t3h8pEBlx4+CDlgh78jbDxZFRVpvjGoCOOFz1eQw//H4BbBIfHVMdm3kyVLc2qv/vWFwGL4vwGcXG5AQf8z2mZM7LMVtvbVboe9/nX7yKaedyhMnbFiRDrP9Tud2og1TyCducSSHAXUZcgSBy1oElZMWRZ5g9ReAcPMreqkAyO6JxDIAkoF/bBHgiOXhVrNWFPjOxqJoUZngCQD/Mm5KeJXxzOA7A0jW/g05fJlbgk8dcdAyNwDx2nBB739E1dDui3fVP0eCwVceKIruhLq1o/L1qQCj74uqISEH2BFgqZo7sOq8Vmn98crwlLNGAlAHHebtp4gKMPjtSF4jJ0DzWrBYcaAAZ5jDEgw5Wc1TTcakYQLNBKPe9GQpZm15aaT23FYd9OV2t4S4s3XkC5Es8f71bo5U8LNUsO+yBEMef2rd/iNPORAP9O9u0I6lXs2IRikFA2+L5AYg5VUCFvQE5A6mcFzZR7JjlzsMSIUEmMPc6o3ZOwoybL8gLAHIPWoWUk3+vqe0XhvmzKsWJe/oJzVbrgjz5OnYPdrcUI3fj3srcg+bu23lV2GOts9vPd8NQMzYRpDdHLkBMXsv+X3kibAVXxRk7FZoyroA9Pl9JKuBZGRasWjOwuV50EmCv+krmLDIEAkGOsh82byPFrRZEEAqeB7/7CsqX2r3Gv7aKcce96MrH5wfdbw2TgY/GpboOebdesONN9S88Wbe+q2sFvZbEJ7yuG/44wHLY/pm14Q5E8+Sg5c44ql1fxcGIPHylkx2mu8IA29s3WpOAjz4wKBun8ppVavpliM++PNxB+z4yR0/870/TAs6+M8BgvHTwxwJ5jninT999zPbbrn9oSf9c1FU84IH0qKDROVHYanIa6TYc/e7HR0s2Fc2n1YrHu8njR34cFiCL97p+8kSLP3Xnm2ezOOZtQc86cmOH/te0JL5+9uJ9ro2klvC0v1afhM5Lbz9qwJk2o2jstM7DhSQ+6Jf7tIqtbNtLp4ffGZT0f53h9ENyZPPvnS7Vqnd/9D7UrUAIMXVPaTlD2HJEiwdLypQwSceiQ7avyr7LglPhjxu0gbhjATkiKs2nha5Ie4a8VzkybFofzkn8mnrn5kMSIhrW1V2n+vmqZ139PzUe55yt3huuCgg3Tjo+89ItRJfO6yHICOVhKBy8MxZuwhwYoIVk8XEvVtEAVFkFKx7tdVOFs+uL+s8HF7whfsKkFUyYMJyT0DOwDfl+x5IqOZxoWid9X1qvudVxBsjrmVuHnO3OSuqKRy/yrafF1eOfCXaYclXflq05epI5qm64jC50K2au6XvS0slk24bFeBbyQIkAd63qSBTUQCiooKd9xGVbWZGngBHiodHCwCFAFBR6XGdJxg8EufsIJtPCXMmcMoWAkAzyCdnhRsArjharohqsmSOrxUEKKOo3Bo5He0TDm2LPHn8fKsPgzR/Y1zrXUu2PdYScjAe7Kmy7ZxIqObxj14bvRWWw+PlwaKQ7hsAg54yj+Rk4iOfEGQV1KkCQFsudqsWUrywudSvgo1eimSAG/IJ8un5njzyFI8MFBUgI7Z7r4Zzzm5yb7QnA7h0e8nqrAfEUasSHHHr2BciGfjiBneEI2HVl+VH/xwxKap5grV9WTJcHm5IvvwYOcs8IWg/Vam326WiovL1Ve1uycIxdUsBMtZTe5t33ZIhIT7aVxr4I6uV4jT5TipY4h8qUlTKUctqgFM2GzTd8xqvD5SGD3k+koEfbnshkyWsOuBYh6U8bu+522Gfq1oCEM8ME2w6w8Pc+Mh6w99yWLJ4c2PpzskIrHVnJAC524qvS1HLqFwYeQp6qtoPBNASKjvOiQQ4jJe2XBFuIBw/kZoZe90cyWFIvKPvTiscBk9xb89Kh1kLtD5e6AZ4nLXDEkSe4pdbzQhL4KJtZcgTkSfA0hmCyi8ikYb0DTnNq4ZkfmHWrVNRwY7vhxcs7ltbskqmUlKl38QazP3lwQXUBwx5PfJalw+4nQYgefvnawFfXRJWAyfJt8JpSLBXruRV5DW4mlf+7qQ+dWXY5aMwJD4z8r7wqsVbm14XyRJ4rhy6LBIAvraBYJO3IzlzPD9w5KthADh9K+n2Od2KKfe2L4tmhJTbc4nD4JHbKaJSMlPBgOcjuTnB/x78bDjMgUU71ap8bV4kt2SJ72wsl9NqJme9N/WuC1jn3nCYr/rMN8xzQ/ry/qvMkeLPPa+P3ADEJQI9M1kyJHxXTjYkuMWVmSi6d3reGsmcTHx+uKg09EeewpITMzeS0plC1nkxnOYkvzfm3aAbnW+NHQCsO+qQG1aEJ0Oi+VnS495INeCoAUvGH0rZU8wN4JUbz4xkif8cNDGc5p/bYV5UDfB5nxRs8HYkAHxx0PCJYQnm88ZLt8/A5wtAHr/RBrXcErkb4HFbn3IKwYi3wwiQ+Wf3X2UF+py77rjzXw++tiLME2BufHCQjHyrI4AOwpDYNkG0LpXN3y34W5v8KSzlMXv82Z6Cb476ebglr8YfVXC2JyC36unyrVVuKWf8qUW7fTZ8L6yY/HjRrCHDJkXKDR48S8sVd5gb5paMC8efFrkHCANrg27J6Jyyo2DX+eEdAW6AJ87dXepWIPtL5G5MXzmqLZCbnzJ+gSN+OmIaPYG+8NOCT0wrIF4d0+cROpBs4d6iUn/3C7HDwlrID27UFtMipwFR/ZI0UuVb7QYgT/H8iGuZW5Bw0hLMYUiG5HxtT8nwtXa3VCMB8ARYHm9vXiKDHLUqhSXeMvL5SDni6eF3B9/Z7MRIlqfgLf0Ep1qywpny+fbc4Cn+2rvbJ8OBbV4jVfdq1LbvhOVwxNIDG6CCte+MZI4E/mnAE5HMAUPylJOAJdAiv3srQab/HW41WffkoSUAGfJcuCX/aPy5kXLz9gO+Vo3frvOsW8oRKz4n2ODFSJYnnz6m7wORJw8sOVSg6N5ROTy3VGTbHqJoyE4fhFth0Wcac8gSNw8C1W+tNS2s6HOWJIMb3FKw+tzxgwRA37+HAwYsf/q+B++9Hw/cj3v40M9611fMLglnNfnpuyx3Q4rfb/Ba2y5fWWVReHSQ4LiqW+Qpfi4HLw3L4XHPWlK6O2bPpV4D1UMbtf17Haz8QgOAfvdEMieM722x/eJavPpvkReQ2iZeeeQgqTn6ubCiT/lkn76o2bsPe0oD954fDuMjw+8NT8ZZYy+9d/iT4Uw5+S3BiMnhhuQfbtb3n+GWI1W/KNrdkwGbfBg1qnGaoDHbzAq6wcGLsnJa+UkywIN53ND6zeQwN2+fsOU8q5mv+pZ0vMMHQTc6n1hb6tYGrHtPGB3LPvMdS24p/9a+XzhoaZAJfGmo4Lg8uSWLX8uBC90SEBPXlfLdMeu/Xaudt/SQ0lrY+K3wWk+uUw5fXOy1bOnecnFYgbN3kSuikMAnh3Z0TFsHN2RCaE0ClQbghNyR2uOqLT70QB63Dhl4S5gbwFMF6z1LY8rjo12zmyO3ZGj/tnQL9b23Vh7z9q1PpcO1Hws3wJlWHVvQuo76MCwVwBuzXneE13h9Y9lqRhgAup2uQI0zPXmNc6RjlQZv8T6ZV+PtsTdF4e0xOy21ajLEjHGCb1seSNW4oWX7hZYsWUwe1g2kgparwg1wkk+NKShqQKX3ZoKMelVYNXcg+Ud7FGoLMOC0RZEn0Bzxwc4y+pVIBgcfGijZ2eZhuQff2FgAKHr+LQwgga8IkGmHjan8JRKY+9cPbUNCPDHiL+Hm5rikVQY9HgnIsfTg7A+RJ8D4A0Gm3T1QyDFtHcDu3kiKigwCbPubt/cThUyoWoIDluLNozKpc4cb262aAEfAzm+VnT4IA9z4y4pg06nhliOQzlYIVNaeGOZG57JdRJHVFACKcioT8mSReNMGL4YjnbL5h5Zgzne3E3x9pVtCHrf33nauJwB8bSOBSvdPJqOeizwZEARfPHqA1O457oJ3g2+MF2DUtCgYAC79/Y4DWlUqPQbudvV7wZyG5JF472DBhLZa6UTJoBdEIkDne5tIgR+EGwC+uZ6ULKeC9d+IZOCsrS4J42ujzvZUzS3FdRVZ555INT8rV4Yl5IwLtLsI53l7Moc5LFY8feGX9tp2twnn3DbTgeDjo0Xl0sgLDvPggok3X3bBb/7x0uIgPcEAJL61pSjODytg+aGSARu/4zVTXJypEAdVw5LB+fz+wGf2Iffd74CDD92rRcpnAH/uMDhO22mpx4/GvhV51cAFewgOW24JyOPhXp96JxKQ+/ubinYLQbDZ21aFhyXksGB14ewF1aDnCYDdsq5g/IfRQTIHaxvc8gQCiOn7CNDnxkgFfrRFQS9xC6Zqbu98UqBySlgBvmrR4iWLF7Lm8hsqjVDBrrPDk/PREY9wzqYnWuQI8KZW6fnPyBPgSw+Xn0fKLVXjV6LSyG6XDIDK91JuQAJoSI4gkDrmVb0l+2EyIMEC8ASYWwIsAUS7Od/dX6Ay+KlIRb6wTgGbTwkHkiVeVhGVayMPugHOOsFzBVoKUFnnvmDOWLzjd+KvQ58JNziW7S84dIUBAT609rgZnuDBD7eTxnbLAK2/C2MqGkCkeh2wUwTr/Z3JkayYrHYCYI4ETtlbgAybzOrgJq3RcoWbwwB/f2dB78c76pBwQz5BVBp7ijmJuGzc24d8blXVDYg7+0qvOyPB6Ku+KRdEXuN3PbuTMOzWSB15LeuAbxwgwOhHIzksWb0JlvKqBR/eTgDNZN+2yBPAOFs0ExXs8J7DinFdq2wwjcnqcwM4b7w0VmWrWZHT/JWNT8Z9UbXkaPuiYP8FngCLyUNGvO4weMzbV7qVMPzvjpw1UBeD92wtxQ0fitwCJYC8PZZfOkKKKidHqoEJHVR+F6mGL91b9ljkCfUV+cqQBgEtf4tqsrz6+V6HLs8NbvHUMOn3t3AkwE+WH1pyQ4pb+nYnKSD9LlgcnhccHdCCU07rL1CIytBfLw+mErnHqkcOEgAqUPwl8oIt3kG0UsAO892AnIgbs6+3W4JbyRR39RNtEI5JOavt8dfWv0VOg+MUwV7zzZFyn7o+nw9zS/mKw6Q7CSoq/Oz9K4MJ5oAByZyY/sttBDUA9PzCM+1hCTB4giUjVzz9nYECQCHAWi9G7beGiaKg2bXR4ZIDLo7GXttDGj7k1SCdU749LWpO31B63xhFx7lyfDVq3t+/e6n2ekfeMLM9OvaFj52wRavUv/5X7pqfouNlr/zq4GFS75hnpwFTpnLmH3tJx3u8+PaUaVM5fRp/ef0UTp82FdOAqVNAkG9PAWYdr6INUpw3c9qM6VNf/dcrb0+ZSs48S7DVK9OmYtr0WY+N7X/zjClTyenTjpJMu5+Alk8cec7NDz/GRx/8+8+/Pr6PlFVBr09+8exr777/gftuvfzEPQdlUn/PYUOHYwgGDR0gdWbrDMQQDBoKkOsNHoohGDpk6BCQAAhg/T7SMGi/YUOHEyCGFIf1FPQbPnjQEAwdtpa0Dh0CYPCI9SvdUQoIgErffgP6964IAAXq0QxSu2efvr1aBICW6LqZNkalabUbigQhHSsBsi5ISSVKUAVKFOtR1gZrAiSJegVKSqdrsYYWBVAQRVEA0u1Up6LQicoa5RUCEg1VSuOV7AQlKVBCikpCOiSpUlSS3VlriP93qGkjRNdgFnazQNdUZdSS7pOrC5qtqcqIhd0n13D6CFmDXX9B98lVMXPDXmuwYxd2n1wZyyc/PfGZNdWnn23zS7tJsl/GGu/l3SR63EP3rsneAz70XQA=" id="logo" alt="OxeFit by CoreV">
+    <h1>See your commission before you close</h1>
+    <p>Add the deals you expect this month and see what they could pay you. Sign in with your CoreV account. You only see your own figures.</p>
+    <div class="acts"><button class="btn" id="signin" type="button">Sign in with Microsoft</button><button class="btn quiet" id="trysample" type="button">Try it with sample figures</button></div>
+    <div class="err" id="gateErr" role="alert" hidden></div>
+    <small>CoreV Commission, version <span class="ver"></span></small>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="sample" id="sampleBar" hidden><div class="in"><span>Sample figures. The people, customers and amounts here are made up.</span><button type="button" id="swap"></button></div></div>
+
+  <!-- a rep's own page -->
+  <div id="rep">
+    <div class="top">
+      <svg class="rays" viewBox="0 0 820 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#1D0FD3" d="M330-20h96l220 230-220 230h-96l220-230z"/><path fill="#5294FF" d="M470-20h58l220 230-220 230h-58l220-230z"/><path fill="#82D3FF" d="M572-20h30l220 230-220 230h-30l220-230z"/></svg>
+      <div class="in">
+        <div class="bar"><img class="lg" alt="OxeFit by CoreV"><span id="who"></span><nav><button type="button" id="back" hidden>Back to the team</button><button type="button" class="out">Sign out</button></nav></div>
+        <div class="month"><button type="button" id="prev" aria-label="Month before"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1 id="mon"></h1><button type="button" id="next" aria-label="Month after"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="big fig" aria-live="polite"><small>AED</small><span id="est"></span></div>
+        <p class="say" id="say"></p>
+      </div>
+    </div>
+    <main class="in">
+      <section class="card track" aria-label="Progress to target">
+        <header><h2 id="att"></h2><span class="hint" id="tgt" style="margin:0"></span></header>
+        <div class="rail" id="rail"></div>
+        <div class="split"><div><span class="fig" id="s1"></span><span id="s1t"></span></div><div><span class="fig" id="s2"></span><span id="s2t"></span></div><div><span class="fig" id="s3"></span><span id="s3t"></span></div></div>
+      </section>
+      <section class="card mt" id="payCard" aria-label="Payable and pending commission">
+        <h2>Payable and pending</h2><p>All your closed deals. Commission is paid only after the customer pays. Until then it stays pending.</p>
+        <div class="pay"><div class="yes"><span class="fig" id="pNow"></span><b>Payable now</b>The customer has paid</div><div class="wait"><span class="fig" id="pWait"></span><b>Pending</b>The customer hasn't paid yet</div><div><span class="fig" id="pDone"></span><b>Paid to you</b>As marked in the finance tool</div></div>
+        <div class="scroll"><table class="stack waits" id="waits"></table></div>
+      </section>
+      <div class="two">
+        <section class="card">
+          <h2>Deals this month</h2><p>Untick a deal to see the month without it.</p>
+          <div class="rows" id="rows"></div>
+          <div class="add">
+            <form id="addForm">
+              <label class="field">Customer or deal<input id="fName" type="text" maxlength="80" autocomplete="off" placeholder="Who is it for?"></label>
+              <label class="field">Amount in AED<input id="fAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+              <div class="wide"><label class="chk"><input class="tick" id="fVat" type="checkbox">This amount includes VAT</label><button class="btn small" type="submit">Add this deal</button></div>
+            </form>
+            <div class="quick" id="quick"></div>
+          </div>
+        </section>
+        <div class="side">
+          <section class="card what">
+            <h2>One more deal</h2><p>Slide to see what another sale would add this month.</p>
+            <div class="fig" id="wOut"></div>
+            <input id="wIn" type="range" min="0" step="5000" aria-label="Value of one more deal in AED">
+            <p id="wTxt" style="margin-top:2px"></p>
+          </section>
+          <section class="card goal">
+            <h2>Work back from a goal</h2>
+            <label class="field" style="margin-top:14px">Commission I want this month, in AED<input id="gIn" type="text" inputmode="decimal" autocomplete="off"></label>
+            <output id="gOut" for="gIn"></output>
+          </section>
+        </div>
+      </div>
+      <section class="card mt" id="aiCard" hidden>
+        <h2>OxeAI commission</h2><p>From the OxeAI lines on your deals in the sales tool. It is separate from machines and doesn't count toward your target.</p>
+        <div class="note" id="aiSign" hidden>Your OxeAI Commission Agreement isn't signed yet. These figures show what you would earn once it is.</div>
+        <div class="pay"><div class="yes"><span class="fig" id="aNow"></span><b>Payable</b>The customer has paid</div><div class="wait"><span class="fig" id="aWait"></span><b>Pending</b>Closed, not paid or not due yet</div><div><span class="fig" id="aOpen"></span><b>Expected</b>If your open deals close</div></div>
+        <div class="scroll"><table class="stack lab" id="aiT"></table></div>
+        <p class="hint" id="aiNote" hidden></p>
+        <form class="aiplan" id="aiForm"><h3>Plan an OxeAI sale</h3>
+          <label class="field">Seats or subscribers<input id="aN" type="text" inputmode="numeric" autocomplete="off" value="100"></label>
+          <label class="field">Plan<select id="aP"></select></label>
+          <label class="field">Customer pays<select id="aB"><option value="month">Monthly</option><option value="year">A year in advance</option></select></label>
+          <label class="chk"><input class="tick" id="aR" type="checkbox">A referral partner introduced them</label>
+          <output id="aOut" for="aN aP aB aR"></output></form>
+      </section>
+      <section class="card mt" id="pipeCard">
+        <div class="headline"><div><h2>From your pipeline</h2><p class="hint" id="pipeNote"></p></div><input class="find" id="pq" type="search" placeholder="Search your deals" aria-label="Search your deals"></div>
+        <div class="scroll"><table class="stack" id="pipe"></table></div>
+      </section>
+      <section class="card mt">
+        <div class="headline"><div><h2 id="yearHead"></h2><p class="hint">Press a month to open it.</p></div><button class="btn quiet small" type="button" id="copy">Copy a summary</button></div>
+        <div class="months" id="months"></div>
+        <div class="key"><span style="--k:var(--navy)">Payable or paid</span><span style="--k:var(--coral)">Pending, the customer hasn't paid</span><span style="--k:var(--electric)">Expected</span></div>
+      </section>
+      <section class="card mt" id="pastCard"><h2>Your closed months</h2><p>As they stand in the finance records.</p><div class="scroll"><table class="stack" id="past"></table></div></section>
+      <section class="card mt"><h2>How the estimate is worked out</h2><ul class="rules" id="rules"></ul>
+        <div class="note">This is an estimate to help you plan. It isn't a payslip or a promise of payment. The finance statement and your signed plan decide what is paid.</div></section>
+      <footer><span id="fresh"></span><span>Version <span class="ver"></span></span></footer>
+    </main>
+  </div>
+
+  <!-- the manager's page -->
+  <div id="team" hidden>
+    <div class="top" style="padding-bottom:120px">
+      <svg class="rays" viewBox="0 0 820 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#1D0FD3" d="M330-20h96l220 230-220 230h-96l220-230z"/><path fill="#5294FF" d="M470-20h58l220 230-220 230h-58l220-230z"/><path fill="#82D3FF" d="M572-20h30l220 230-220 230h-30l220-230z"/></svg>
+      <div class="in"><div class="bar"><img class="lg" alt="OxeFit by CoreV"><span>Commission, manager</span><nav><button type="button" class="out">Sign out</button></nav></div>
+      <h1 style="font-size:clamp(32px,4.6vw,50px);margin-top:36px;max-width:13em">Your team's commission</h1></div>
+    </div>
+    <main class="in">
+      <section class="card track" style="margin-top:-84px">
+        <div class="headline"><div><h2 id="ovHead"></h2><p class="hint" id="ovNote"></p></div><select id="ovSel" class="pick" aria-label="Month to show"></select></div>
+        <div class="scroll"><table class="stack" id="ovT"></table></div>
+      </section>
+      <section class="card mt" id="aiTeam" hidden>
+        <h2>OxeAI commission</h2><p>From the OxeAI lines on deals in the sales tool, at the rates in the OxeAI Commission Agreement. It is separate from the machine commission above.</p>
+        <div class="scroll"><table class="stack lab" id="aiS"></table></div>
+        <div class="scroll"><table class="stack lab" id="aiL"></table></div>
+        <div class="note" id="aiOdd" hidden></div>
+      </section>
+      <section class="card mt">
+        <h2>Waiting for the customer's payment</h2><p>Closed deals from every month. No commission is paid on them until the customer pays.</p>
+        <div class="scroll"><table class="stack waits who" id="teamW"></table></div>
+        <div class="note" id="teamOdd" hidden></div>
+      </section>
+      <section class="card mt">
+        <h2>Who gets the tool</h2><p>Tick who gets the tool. Each person's figures go into a file of their own, and only they are given access to it.</p>
+        <div class="scroll"><table class="team stack" id="teamT"></table></div>
+        <div class="headline mt"><p class="hint" id="teamNote" style="max-width:44em"></p><button class="btn" type="button" id="pub">Update and share</button></div>
+      </section>
+      <section class="card mt" id="resCard" hidden><h2>Result</h2><ul id="res" style="margin-top:12px;padding-left:20px"></ul></section>
+      <footer><span id="freshM"></span><span>Version <span class="ver"></span></span></footer>
+    </main>
+  </div>
+</div>
+
+<dialog id="ask"><h2 id="askH"></h2><div id="askB"></div><div class="acts"><button class="btn" id="askY" type="button"></button><button class="btn quiet" id="askN" type="button">Not now</button></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/*ENGINE*/
+/* The sums. They follow the commission page of the finance tool line by line.
+   No rate, target or name is written here: all of them come from the data. */
+const Engine = (() => {
+  const appl = (tag, R, M) => R.base * ((M[tag] || {}).earn || 0);
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function paidShare(d, on) {
+    if (d.future && d.plan && d.plan.length) {
+      const t = on || today();
+      return Math.min(1, d.plan.reduce((s, p) => s + (p.date && p.date <= t ? (p.pct || 0) : 0), 0));
+    }
+    return d.coll || 0;
+  }
+  /* deals: [{ex, tag, coll, plan, future}] where ex is the amount without VAT */
+  function month(deals, target, R, M, ym, on) {
+    let sales = 0, tgt = 0, raw = 0, elig = 0;
+    for (const d of deals) {
+      const c = d.ex * appl(d.tag, R, M);
+      sales += d.ex; tgt += d.ex * ((M[d.tag] || {}).target || 0); raw += c; elig += c * paidShare(d, on);
+    }
+    const ruleOn = !R.gateFrom || ym >= R.gateFrom;
+    const attain = target > 0 ? tgt / target : 0;
+    const gated = ruleOn && target > 0 && attain < R.thr;
+    let accel = 0;
+    if (!gated && target > 0 && tgt > target) {
+      const a = target * 1.3, b = target * 1.5;
+      accel += (Math.min(tgt, a) - target) * R.a1;
+      if (tgt > a) accel += (Math.min(tgt, b) - a) * R.a2;
+      if (tgt > b) accel += (tgt - b) * R.b;
+    }
+    const share = raw > 0 ? elig / raw : 0;
+    const earned = gated ? 0 : raw + accel, eligible = gated ? 0 : elig + accel * share;
+    return { sales, tgt, attain, gated, base: raw, accel, earned, eligible, pending: earned - eligible };
+  }
+  /* a month's closed deals one by one: what each brings and how much of it waits for the customer's payment */
+  function each(deals, target, R, M, ym) {
+    const m = month(deals, target, R, M, ym), up = m.gated ? 0 : m.base > 0 ? 1 + m.accel / m.base : 1;
+    return deals.map(d => { const earned = d.ex * appl(d.tag, R, M) * up, share = paidShare(d); return { d, earned, share, pending: earned * (1 - share) }; });
+  }
+  /* payable: the customer has paid and finance has not paid it out yet. pending: the customer has not paid. */
+  function money(k) {
+    const out = { payable: 0, pending: 0, paid: 0, waits: [] };
+    for (const m of [...new Set(k.deals.map(d => d.month))].sort().reverse()) {
+      const list = k.deals.filter(d => d.month === m), T = targetFor(k.targets, m), c = month(list, T, k.rules, k.matrix, m);
+      out[k.paid[m] ? 'paid' : 'payable'] += c.eligible; out.pending += c.pending;
+      out.waits.push(...each(list, T, k.rules, k.matrix, m).filter(x => x.pending > .005));
+    }
+    return out;
+  }
+  /* the share of a deal ticked as paid under Receivables in the finance tool */
+  function received(fin, rep, d) {
+    const X = fin.reminders || {}, C = X.CTRL || {}, key = d.hsId ? 'hs:' + d.hsId : 'm:' + rep.name + '|' + (d.cust || '') + '|' + (d.month || '');
+    const own = (C.perDeal || {})[key], ms = Array.isArray(own) && own.length ? own : C.def || [{ pct: 1 }];
+    return Math.min(1, ms.reduce((s, m, i) => s + (((X.RECV_OV || {})[key + '|' + i] || {}).paid === true ? +m.pct || 0 : 0), 0));
+  }
+  /* extra sales (full role) needed on top of the deals to reach a commission */
+  function need(deals, target, R, M, ym, want) {
+    const at = x => month([...deals, { ex: x, tag: 'FULL', coll: 1 }], target, R, M, ym).earned;
+    if (at(0) >= want) return 0;
+    let hi = 1000; while (at(hi) < want) { hi *= 2; if (hi > 1e10) return null; }
+    let lo = 0; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; at(m) >= want ? hi = m : lo = m; }
+    return hi;
+  }
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function ym(label) { /* "Aug/26" or "2026-08-01" to "2026-08" */
+    let m = /^([A-Za-z]{3})\/(\d{2,4})$/.exec(label || '');
+    if (m) { const i = MON.findIndex(x => x.toLowerCase() === m[1].toLowerCase()); return i < 0 ? '' : (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + String(i + 1).padStart(2, '0'); }
+    m = /^(\d{4}-\d{2})/.exec(label || ''); return m ? m[1] : '';
+  }
+  const add = (s, n) => { const [y, m] = s.split('-').map(Number), t = y * 12 + m - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+  const targetFor = (list, s) => { let t = 0; for (const x of [...(list || [])].sort((a, b) => a.from < b.from ? -1 : 1)) if (!x.from || x.from <= s) t = x.target; return t; };
+  const long = s => { const [y, m] = s.split('-').map(Number); return ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y; };
+  const short = s => MON[+s.slice(5) - 1] + ' ' + s.slice(2, 4);
+
+  /* OxeAI is a subscription, sold on its own or beside a machine. The sales tool marks it on a deal's product lines.
+     This reads those lines the way the sales tool does: hw is the part of the deal that is not OxeAI. */
+  const LINES = ['oxefit', 'oxeai', 'other'], isAi = s => /oxe[\s_-]?ai/i.test(s), isKit = s => /\bxs1\b|\bxp1\b|oxefit|oxe[\s_-]?lead|xlead/i.test(s);
+  function aiOf(d, prods) {
+    const items = d.items || [], term = +d.contractMonths > 0 ? +d.contractMonths : 12, y = Math.min(term, 12);
+    const out = (monthly, year, once, hw) => ({ monthly, year, once, term, hw, ref: !!d.referral });
+    if (!items.length) return d.line === 'oxeai' || (!d.line && isAi(d.name || '') && !isKit(d.name || '')) ? out(0, 0, +d.amount || 0, 0) : null;
+    const lineOf = it => { if (LINES.includes(it.line)) return it.line; const p = (prods || []).find(p => p.id === it.productId) || it; return LINES.includes(p.line) ? p.line : isAi([p.sku, p.name, p.category].join(' ')) ? 'oxeai' : ''; };
+    let monthly = 0, year = 0, once = 0, rest = 0, n = 0;
+    for (const it of items) {
+      const g = (+it.qty || 0) * (+it.unitPrice || 0), net = Math.max(0, g - Math.min(g, Math.max(0, +it.discountAmt || 0)));
+      if (lineOf(it) !== 'oxeai') { rest += it.billing === 'monthly' ? net * y : it.billing === 'annual' ? net / 12 * y : net; continue; }
+      n++; if (it.billing === 'monthly') monthly += net; else if (it.billing === 'annual') year += net; else once += net;
+    }
+    if (!n) return null;
+    const mine = monthly * y + year / 12 * y + once;
+    return out(monthly, year, once, rest + mine > 0 ? rest / (rest + mine) : n === items.length ? 0 : 1);
+  }
+  /* what one OxeAI deal pays. A line the sales tool shows as one-time is taken as one month's fee.
+     share: how much of the deal the customer has paid. gone: months since it closed. plan and ref: a rep's own what-if. */
+  function aiPay(a, R, { share = 0, gone = 0, plan, ref } = {}) {
+    const who = (ref ?? a.ref) ? 'ref' : 'own';
+    let m = a.monthly + a.once, y = a.year;
+    if (plan === 'month') { m += y / 12; y = 0; } else if (plan === 'year') { y += m * 12; m = 0; }
+    const n = Math.min(R.month.max, a.term), each = m * R.month[who], tm = each * n, ty = y * R.year[who];
+    const payable = Math.min(tm, share * (a.once + a.monthly * Math.min(a.term, 12)) * R.month[who]) + Math.min(ty * share, ty / R.year.parts * Math.max(0, Math.min(R.year.parts, gone + 1)));
+    return { fee: m, year: y, each, n, inst: ty / R.year.parts, parts: R.year.parts, total: tm + ty, payable, pending: tm + ty - payable };
+  }
+  const apart = (a, b) => { const f = s => { const [y, m] = s.split('-').map(Number); return y * 12 + m; }; return a && b ? f(b) - f(a) : 0; };
+  /* a person's OxeAI deals: only the owner of a deal is paid on it */
+  function aiDeals(cfg, rows, prods, ownerId) {
+    const st = Object.fromEntries((cfg.stages || []).map(s => [s.id, s])), out = [];
+    for (const d of rows) {
+      if (!d || d._del || d.ownerId !== ownerId) continue;
+      const s = st[d.stageId], a = s && s.kind !== 'lost' && aiOf(d, prods);
+      if (a) out.push({ id: 'crm:' + d.id, name: d.name || 'Deal', month: ym(d.closeDate), stage: s.label, chance: +s.probability || 0, won: s.kind === 'won', ...a });
+    }
+    return out;
+  }
+  /* one person's open deals from the CRM: their own and those they support. The OxeAI part is left out. */
+  function pipeline(cfg, rows, ownerId, known, prods) {
+    const st = Object.fromEntries((cfg.stages || []).map(s => [s.id, s])), out = [];
+    for (const d of rows) {
+      if (!d || d._del) continue;
+      const s = st[d.stageId]; if (!s || s.kind === 'lost') continue;
+      const team = (Array.isArray(d.collaboratorIds) ? d.collaboratorIds : d.collaboratorId ? [d.collaboratorId] : []).filter(x => x && x !== d.ownerId);
+      const mine = d.ownerId === ownerId; if (!mine && !team.includes(ownerId)) continue;
+      const won = s.kind === 'won'; if (won && known.has('crm:' + d.id)) continue;
+      const a = aiOf(d, prods), hw = a ? a.hw : 1; if (!hw) continue;
+      out.push({ id: 'crm:' + d.id, name: d.name || 'Deal', ex: (+d.amount || 0) * hw, tag: mine ? (team.length ? 'TEAMING+' : 'FULL') : 'TEAMING', month: ym(d.closeDate), stage: s.label, chance: +s.probability || 0, won });
+    }
+    return out;
+  }
+  /* what goes into one rep's own file: nobody else's name or figure */
+  function pack(fin, cfg, rows, rep, email, ownerId, targets, { prods = [], ai = null, signed = false } = {}) {
+    const C = fin.commission, vat = C.RULES.vat || 0, paid = {};
+    const deals = (rep.deals || []).map((d, i) => ({ id: d.hsId || 'fin:' + i, cust: d.cust || 'Deal', ex: (+d.gross || 0) * (1 - vat), tag: d.tag || 'FULL', coll: d.coll || 0, future: !!d.future, plan: (d.plan || []).map(p => ({ date: p.date, pct: p.pct })), month: ym(d.month) }));
+    const P = (C.PAYOUTS || {})[rep.name] || {}, seen = Object.fromEntries(Object.entries(P).map(([k, v]) => [ym(k), !!v]));
+    for (const m of new Set(deals.map(d => d.month))) if (m) paid[m] = m in seen ? seen[m] : m < '2026-06';
+    /* A month finance has marked as paid out: a customer ticked as paid under Receivables counts as paid there too.
+       In a month not paid out yet, only the collected share on the Commission page releases commission. */
+    (rep.deals || []).forEach((d, i) => { const x = deals[i], got = paid[x.month] ? received(fin, rep, d) : 0; if (got > paidShare(x)) { x.coll = got; x.future = false; x.plan = []; } });
+    /* a closed deal with OxeAI on it: that part follows the OxeAI agreement, not the machine plan */
+    const row = {}, share = {}, known = new Set(deals.map(d => d.id)), gone = new Set();
+    for (const d of rows) if (d && !d._del) { row['crm:' + d.id] = d; if (d.hubspotId) row[d.hubspotId] = d; }
+    for (const x of deals) { const a = row[x.id] && aiOf(row[x.id], prods); if (!a) continue; share['crm:' + row[x.id].id] = paidShare(x); x.ex *= a.hw; if (!a.hw) gone.add(x); }
+    const { base, thr, a1, a2, b } = C.RULES;
+    return { app: 'corev-commission', v: 1, at: new Date().toISOString(), name: rep.name, email, ownerId, rules: { base, thr, a1, a2, b, vat, gateFrom: '2026-05' },
+      matrix: Object.fromEntries(Object.entries(C.MATRIX).map(([k, v]) => [k, { target: v.target, earn: v.earn }])), targets, deals: deals.filter(d => !gone.has(d)), paid,
+      pipeline: pipeline(cfg, rows, ownerId, known, prods), oxeai: ai ? { rates: ai.rates, signed, share, deals: aiDeals(cfg, rows, prods, ownerId) } : null };
+  }
+  return { appl, paidShare, month, each, money, received, need, ym, add, targetFor, long, short, pipeline, pack, today, aiOf, aiPay, aiDeals, apart };
+})();
+/*END*/
+</script>
+<script>
+'use strict';
+{
+/* ============================================================
+   SETTINGS
+   OWNER is the person who keeps the reps' files in their own
+   OneDrive and shares each one. Access is decided by Microsoft:
+   a rep's account can open only the file shared with that rep.
+   ============================================================ */
+const VERSION = '1.3.0';
+const CFG = {
+  clientId: 'cd1b7f5f-5ff9-4066-ab4f-06f270a94fcb',
+  authority: 'https://login.microsoftonline.com/core-velocity.com',
+  scopes: ['User.Read', 'Files.ReadWrite.All'],
+  OWNER: 'ahmed@core-velocity.com',
+  FOLDER: 'CoreV Commission',
+  DATA: 'demo@core-velocity.com',
+  FINANCE: 'OXEFIT/corev-finance-suite.json',
+  CRM: 'OXEFIT/CoreVCRM/',
+  MINE: 'CoreV commission projections.json'
+};
+/* Made-up figures for trying the tool */
+const SAMPLE_RULES = /*SR*/{ base: .02, thr: 0, a1: .03, a2: .04, b: .03, vat: .05 }/*SR*/;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const n0 = x => Math.round(x || 0).toLocaleString('en-US');
+const n2 = x => (x || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pc = x => (Math.round(x * 1000) / 10).toLocaleString('en-US') + '%';
+const pct0 = x => Math.floor(x * 100 + 1e-9) + '%';
+const num = s => { const v = parseFloat(String(s).replace(/[^\d.]/g, '')); return isFinite(v) ? v : 0; };
+const keyOf = mail => String(mail).split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '');
+const ROLE = { 'FULL': 'My deal', 'TEAMING+': 'My deal, with a colleague', 'HALF': 'Shared half and half', 'TEAMING': 'I support a colleague' };
+const NOW = Engine.today().slice(0, 7);
+
+let me = null, sample = false, D = null, plans = {}, cur = NOW, viewing = false, team = null, more = 12;
+document.querySelectorAll('.lg').forEach(i => i.src = $('logo').src);
+document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
+let tt; const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 4200); };
+
+/* ---------- Microsoft sign-in and files ---------- */
+let app = null, lib = null;
+const loadLib = () => lib ||= (async () => {
+  if (window.msal) return;
+  for (const u of ['https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/msal/2.38.3/msal-browser.min.js']) {
+    try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); }); if (window.msal) return; } catch (e) {}
+  }
+  lib = null; throw new Error('The Microsoft sign-in could not load. Check your connection and try again.');
+})();
+async function auth() {
+  if (app) return app;
+  await loadLib();
+  const a = new msal.PublicClientApplication({ auth: { clientId: CFG.clientId, authority: CFG.authority, redirectUri: location.href.split(/[?#]/)[0].replace(/index\.html?$/i, ''), navigateToLoginRequestUrl: false }, cache: { cacheLocation: 'localStorage' } });
+  if (a.initialize) await a.initialize();
+  const back = await a.handleRedirectPromise().catch(() => null);
+  if (back && back.account) a.setActiveAccount(back.account);
+  return app = a;
+}
+const blocked = e => /popup_window_error|empty_window_error|blocked/i.test(String(e && (e.errorCode || e.message)));
+async function token() {
+  const req = { scopes: CFG.scopes, account: app.getActiveAccount() };
+  try { return (await app.acquireTokenSilent(req)).accessToken; }
+  catch (e) { return (await app.acquireTokenPopup(req)).accessToken; }
+}
+async function graph(path, opt = {}) {
+  const r = await fetch('https://graph.microsoft.com/v1.0' + path, { ...opt, cache: 'no-store', headers: { Authorization: 'Bearer ' + await token(), ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) { const e = new Error('Microsoft answered ' + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const at = p => encodeURIComponent(p).replace(/%2F/g, '/');
+const readFrom = (who, p) => graph(`/users/${who}/drive/root:/${at(p)}:/content`);
+const readMine = p => graph(`/me/drive/root:/${at(p)}:/content`);
+const writeMine = (p, o) => graph(`/me/drive/root:/${at(p)}:/content`, { method: 'PUT', body: JSON.stringify(o) });
+const rowsOf = x => Array.isArray(x) ? x : (x && (x.rows || x.items)) || [];
+
+/* a rep's own file. If the plain path is refused, ask for the same file by its web address. */
+async function readRepFile(mail) {
+  const p = CFG.FOLDER + '/' + keyOf(mail) + '.json';
+  try { return await readFrom(CFG.OWNER, p); }
+  catch (e) {
+    if (e.status !== 403 && e.status !== 404) throw e;
+    const home = (await graph('/me/drive?$select=webUrl')).webUrl;
+    const url = home.replace(/\/personal\/[^/]+/, '/personal/' + CFG.OWNER.replace(/[@.]/g, '_')) + '/' + at(p);
+    const id = 'u!' + btoa(url).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+    return graph(`/shares/${id}/driveItem/content`);
+  }
+}
+
+/* ---------- opening ---------- */
+/* Microsoft's sign-in window comes back to this same page. The page that opened it reads the
+   answer from the window's address, so inside that window this page must leave the address alone. */
+const inPopup = () => !!window.opener && window.opener !== window && /^msal\./.test(window.name);
+const returned = () => /[#&?](code|error)=/.test(location.hash);
+function waitInPopup() {
+  const acts = document.querySelector('.gate .acts'); acts.hidden = true;
+  $('gateErr').textContent = 'Finishing your sign-in. This window closes by itself.'; $('gateErr').hidden = false;
+  setTimeout(() => { $('gateErr').textContent = 'You can close this window and go back to CoreV Commission, or sign in again here.'; acts.hidden = false; }, 20000);
+}
+async function signIn() {
+  if (inPopup()) { window.name = ''; history.replaceState(null, '', location.pathname + location.search); }
+  const b = $('signin'); b.disabled = true; b.textContent = 'Signing in'; $('gateErr').hidden = true;
+  try {
+    if (document.documentElement.dataset.sample) throw new Error('This is the copy for trying the tool. Sign-in works once the tool is on its own address.');
+    await auth();
+    if (!app.getActiveAccount()) {
+      const req = { scopes: CFG.scopes, prompt: 'select_account' };
+      try { app.setActiveAccount((await app.loginPopup(req)).account); }
+      catch (e) { if (!blocked(e)) throw e; await app.loginRedirect(req); return; }
+    }
+    await enter();
+  } catch (e) {
+    app && app.setActiveAccount && !me && app.setActiveAccount(null);
+    $('gateErr').textContent = /user_cancelled|cancel/i.test(e.errorCode || '') ? 'The sign-in window was closed. Press Sign in to try again.'
+      : /interaction_in_progress/i.test(e.errorCode || '') ? 'A sign-in is already open in another window. Finish it there, or reload this page and try again.'
+      : /AADSTS50011|redirect/i.test(e.message || '') ? 'This page\'s address still has to be added to the CoreV sign-in settings in Microsoft. Ask Ahmed.' : (e.message || 'Something went wrong. Try again.');
+    $('gateErr').hidden = false;
+  }
+  b.disabled = false; b.textContent = 'Sign in with Microsoft';
+}
+async function enter() {
+  const mail = app.getActiveAccount().username.toLowerCase();
+  if (mail === CFG.OWNER) { await openTeam(); me = mail; return; }
+  let d;
+  try { d = await readRepFile(mail); }
+  catch (e) {
+    if (e.status === 403 || e.status === 404) throw new Error('No commission figures have been shared with ' + mail + ' yet. Ask Ahmed to add you, then sign in again.');
+    throw e;
+  }
+  if (String(d.email).toLowerCase() !== mail) throw new Error('This file belongs to another account, so it was not opened. Please tell Ahmed.');
+  me = mail; D = d;
+  /* newest pipeline straight from the CRM; the copy in the file is the fallback */
+  try {
+    const [cfg, deals, prods] = await Promise.all([readFrom(CFG.DATA, CFG.CRM + 'config.json'), readFrom(CFG.DATA, CFG.CRM + 'deals.json'), readFrom(CFG.DATA, CFG.CRM + 'products.json').catch(() => [])]);
+    D.pipeline = Engine.pipeline(cfg, rowsOf(deals), D.ownerId, new Set(D.deals.map(x => x.id)), rowsOf(prods)); D.live = true;
+    if (D.oxeai) D.oxeai.deals = Engine.aiDeals(cfg, rowsOf(deals), rowsOf(prods), D.ownerId);
+  } catch (e) {}
+  plans = local();
+  try { merge(await readMine(CFG.MINE)); } catch (e) {}
+  showRep(false);
+}
+
+/* ---------- a rep's projections: their browser and their own OneDrive ---------- */
+const LS = () => 'corev-commission:' + (sample ? 'sample' : me);
+const local = () => { try { return JSON.parse(localStorage.getItem(LS())) || {}; } catch (e) { return {}; } };
+function merge(o) { for (const [m, p] of Object.entries((o && o.months) || {})) if (!plans[m] || (p.at || 0) > (plans[m].at || 0)) plans[m] = p; }
+let st;
+function save() {
+  plans[cur].at = Date.now();
+  if (viewing) return;
+  try { localStorage.setItem(LS(), JSON.stringify(plans)); } catch (e) {}
+  if (sample) return;
+  clearTimeout(st); st = setTimeout(() => writeMine(CFG.MINE, { app: 'corev-commission-projections', months: plans }).catch(() => toast('Saved on this device. Your OneDrive could not be reached.')), 1200);
+}
+
+/* ---------- a rep's page ---------- */
+const plan = m => plans[m] || (plans[m] = { rows: [], off: [] });
+const closed = m => D.deals.filter(d => d.month === m);
+const expected = m => ((plans[m] || {}).rows || []).filter(r => !D.deals.some(d => d.id === r.id));
+const asDeal = r => ({ ex: r.ex, tag: r.tag, coll: r.paid });
+const target = m => Engine.targetFor(D.targets, m);
+const calc = (m, list) => Engine.month(list, target(m), D.rules, D.matrix, m);
+function sums(m) {
+  const off = (plans[m] || {}).off || [];
+  const won = closed(m).filter(d => !off.includes(d.id)), exp = expected(m).filter(r => r.on).map(asDeal);
+  return { won, exp, all: calc(m, [...won, ...exp]), base: calc(m, won) };
+}
+function showRep(asManager) {
+  viewing = asManager; cur = NOW; more = 12;
+  $('gate').hidden = true; $('app').hidden = false; $('rep').hidden = false; $('team').hidden = true;
+  $('back').hidden = !asManager;
+  $('gIn').value = ''; $('pq').value = '';
+  $('wIn').max = Math.max(300000, Math.ceil(target(cur) * 1.5 / 50000) * 50000); $('wIn').value = Math.round($('wIn').max * .3 / 5000) * 5000;
+  bar(); draw(); scrollTo(0, 0);
+}
+function bar() {
+  $('sampleBar').hidden = !sample;
+  $('swap').textContent = $('team').hidden ? 'See the manager\'s page' : 'See a rep\'s page';
+}
+
+function draw() {
+  const T = target(cur), S = sums(cur), A = S.all, R = D.rules;
+  $('who').textContent = viewing ? 'What ' + D.name + ' sees' : D.name;
+  $('mon').textContent = Engine.long(cur);
+  $('est').textContent = n0(A.earned);
+  const left = Math.max(0, T - A.tgt), nDeals = S.won.length + S.exp.length;
+  $('say').innerHTML = '<b>Estimated commission.</b> ' + (!nDeals ? 'Add the deals you expect to close and watch it grow.'
+    : A.gated ? `You need ${pct0(R.thr)} of target before commission starts. That is AED ${n0(R.thr * T - A.tgt)} more in sales.`
+    : !T ? 'No target is set for this month.' : left > 0 ? `AED ${n0(left)} more in sales takes you to target, and every sale after that pays more.`
+    : `You're past target, and the extra rate adds AED ${n0(A.accel)}.`);
+  $('att').textContent = T ? pct0(A.attain) + ' of target' : 'No target set';
+  $('tgt').innerHTML = `<b class="num">AED ${n0(A.tgt)}</b> of ${n0(T)}, before VAT`;
+  const B = S.base, more = A.earned - B.earned, soon = A.eligible - B.eligible;
+  $('s1').textContent = 'AED ' + n0(B.eligible); $('s1t').textContent = D.paid[cur] ? 'paid to you' : 'payable, the customer has paid';
+  $('s2').textContent = 'AED ' + n0(B.pending); $('s2t').textContent = 'pending, the customer hasn\'t paid';
+  $('s3').textContent = 'AED ' + n0(more); $('s3t').textContent = 'from deals you expect to close' + (more > .5 && more - soon > .5 ? `, AED ${n0(soon)} of it payable by month end` : '');
+  if (B.pending > .5) $('say').innerHTML += ` <b>AED ${n0(B.pending)} is pending</b> until the customer pays.`;
+  payable();
+  rail(T, S);
+  rows(S);
+  oxeai(); whatIf(); goal(); pipe(); months(); past(); rules(T);
+  $('prev').disabled = cur <= Engine.add(NOW, -11); $('next').disabled = cur >= Engine.add(NOW, 18);
+  $('fresh').textContent = 'Finance figures from ' + new Date(D.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function rail(T, S) {
+  if (!T) { $('rail').innerHTML = '<div class="lane"></div>'; return; }
+  const R = D.rules, max = Math.max(T * 1.75, S.all.tgt * 1.08), w = x => (x / max * 100).toFixed(3) + '%';
+  let run = 0, h = '';
+  const part = (v, cls, name) => { if (v > 0) h += `<i class="${cls}" style="width:${w(v)}" title="${esc(name)}"></i>`; };
+  const seg = (d, cls) => { const v = d.ex * ((D.matrix[d.tag] || {}).target || 0), a = Math.max(0, Math.min(v, T - run)); part(a, cls, d.cust || ''); part(v - a, cls === 'won' ? 'won' : 'over', d.cust || ''); run += v; };
+  S.won.forEach(d => seg(d, 'won')); S.exp.forEach(d => seg(d, 'exp'));
+  const t = S.all.tgt, z = (a, b, head, txt, on, c = '') => `<div class="zone ${on ? '' : 'off'} ${c}" style="left:${w(a)};width:${w(b - a)}"><b>${head}</b>${txt}</div>`;
+  $('rail').innerHTML = `<div class="lane">${h}</div>
+    <div class="mark" style="left:${w(T)}"><span>Target</span></div><div class="mark minor" style="left:${w(T * 1.3)}"><span>130%</span></div><div class="mark minor" style="left:${w(T * 1.5)}"><span>150%</span></div>`
+    + z(0, T, pc(R.base), 'on your sales', t > 0) + z(T, T * 1.3, '+' + pc(R.a1), 'extra', t > T) + z(T * 1.3, T * 1.5, '+' + pc(R.a2), 'extra', t > T * 1.3) + z(T * 1.5, max, '+' + pc(R.b), 'extra', t > T * 1.5);
+}
+const waitText = x => x <= 0 ? 'Nothing yet' : pct0(x);
+function payable() {
+  const P = Engine.money(D); $('payCard').hidden = !D.deals.length;
+  $('pNow').textContent = 'AED ' + n0(P.payable); $('pWait').textContent = 'AED ' + n0(P.pending); $('pDone').textContent = 'AED ' + n0(P.paid);
+  $('waits').innerHTML = P.waits.length ? '<thead><tr><th>Waiting for</th><th>Closed</th><th>Paid so far</th><th class="r">Pending commission</th></tr></thead><tbody>' + P.waits.map(x => `<tr><td>${esc(x.d.cust)}</td><td>${x.d.month ? Engine.short(x.d.month) : 'No month'}</td><td><span class="pill warn">${waitText(x.share)}</span></td><td class="r num">AED ${n2(x.pending)}</td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td>Nothing is pending. Every customer has paid.</td></tr></tbody>';
+}
+/* the flag on a closed deal */
+function flag(d) {
+  const s = Engine.paidShare(d);
+  return s >= 1 ? (D.paid[d.month] ? '<span class="pill ok">Paid to you</span>' : '<span class="pill">Payable</span>') : s > 0 ? `<span class="pill warn">Part pending, customer has paid ${pct0(s)}</span>` : '<span class="pill warn">Pending, customer hasn\'t paid</span>';
+}
+const TRASH = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function rows() {
+  const off = plan(cur).off || (plan(cur).off = []), won = closed(cur), exp = expected(cur);
+  $('rows').innerHTML = (won.map(d => `<div class="row ${off.includes(d.id) ? 'off' : ''}"><input class="tick" type="checkbox" data-w="${esc(d.id)}" ${off.includes(d.id) ? '' : 'checked'} aria-label="Count ${esc(d.cust)}">
+      <div><strong>${esc(d.cust)}</strong><span class="sub">Closed. ${esc(ROLE[d.tag] || d.tag)}.</span>${flag(d)}</div><div class="amt"><span class="fig">${n0(d.ex)}</span></div><span></span></div>`).join('')
+    + exp.map(r => `<div class="row ${r.on ? '' : 'off'}"><input class="tick" type="checkbox" data-t="${esc(r.id)}" ${r.on ? 'checked' : ''} aria-label="Count ${esc(r.name)}">
+      <div><strong>${esc(r.name)}</strong><span class="sub">Expected${r.stage ? '. ' + esc(r.stage) : ''}</span></div>
+      <div class="amt"><input class="amtin num" type="text" inputmode="decimal" data-a="${esc(r.id)}" value="${r.ex ? n0(r.ex) : ''}" placeholder="Amount" aria-label="Amount before VAT for ${esc(r.name)}"></div>
+      <button class="x" type="button" data-x="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">${TRASH}</button>
+      <div class="more"><label>My part<select data-r="${esc(r.id)}">${Object.keys(ROLE).filter(k => D.matrix[k]).map(k => `<option value="${esc(k)}" ${k === r.tag ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></label>
+      <label>Customer pays by month end<select data-p="${esc(r.id)}">${[...new Set([1, .8, .5, .4, .2, 0, r.paid])].sort((a, b) => b - a).map(p => `<option value="${p}" ${p === r.paid ? 'selected' : ''}>${p === 1 ? 'All of it' : p ? pct0(p) : 'Nothing yet'}</option>`).join('')}</select></label></div></div>`).join(''))
+    || '<div class="empty">No deals in this month yet. Add one below, or pick from your pipeline.</div>';
+}
+/* ---------- OxeAI on a rep's page ---------- */
+const aiMine = () => plans.oxeai || (plans.oxeai = { d: {} });
+const aiPlanOf = d => ({ ...(d.won ? {} : (aiMine().d || {})[d.id]) });
+const aiCalc = (d, X) => Engine.aiPay(d, X.rates, { share: X.share[d.id] || 0, gone: Engine.apart(d.month, NOW), ...(d.won ? {} : aiPlanOf(d)) });
+const aiText = c => [c.fee ? `AED ${n0(c.each)} a month for up to ${c.n} months` : '', c.year ? `AED ${n0(c.inst)} a month, ${c.parts} instalments` : ''].filter(Boolean).join(' and ') || 'No price on the deal yet';
+const aiFee = d => { const m = d.monthly + d.once; return [m ? `AED ${n0(m)} a month` : '', d.year ? `AED ${n0(d.year)} a year` : ''].filter(Boolean).join(' and '); };
+function aiSums(X) {
+  const v = X.deals.map(d => ({ d, c: aiCalc(d, X) })), won = v.filter(x => x.d.won), open = v.filter(x => !x.d.won), add = (l, k) => l.reduce((t, x) => t + x.c[k], 0);
+  return { v: [...won, ...open.sort((a, b) => b.d.chance - a.d.chance)], open: open.length, won: won.length, payable: add(won, 'payable'), pending: add(won, 'pending'), more: add(open, 'total') };
+}
+function oxeai() {
+  const X = D.oxeai; $('aiCard').hidden = !X; if (!X) return;
+  const S = aiSums(X), month = S.v.filter(x => x.d.month === cur).reduce((t, x) => t + x.c.total, 0);
+  if (month > .5) $('say').innerHTML += ` <b>OxeAI could add up to AED ${n0(month)}</b> from deals due this month, paid out month by month.`;
+  $('aiSign').hidden = X.signed;
+  $('aNow').textContent = 'AED ' + n0(S.payable); $('aWait').textContent = 'AED ' + n0(S.pending); $('aOpen').textContent = 'AED ' + n0(S.more);
+  $('aiT').innerHTML = S.v.length ? '<thead><tr><th>Deal</th><th>Closes</th><th>Customer pays</th><th class="r">Commission</th></tr></thead><tbody>' + S.v.map(({ d, c }) => `<tr><td data-l=""><strong style="font-weight:500">${esc(d.name)}</strong><small>${aiFee(d) || 'No price yet'}${d.ref ? '. Introduced by a referral partner' : ''}</small></td>
+    <td data-l="Closes">${d.month ? Engine.short(d.month) : 'No date'}<small>${esc(d.stage)}</small></td>
+    <td data-l="Customer pays">${d.won ? (c.year ? 'A year in advance' : 'Monthly') : `<select data-ai="${esc(d.id)}" aria-label="How ${esc(d.name)} pays"><option value="month" ${c.year ? '' : 'selected'}>Monthly</option><option value="year" ${c.year ? 'selected' : ''}>A year in advance</option></select>`}</td>
+    <td class="r num" data-l="Commission"><strong style="font-weight:500">AED ${n0(c.total)}</strong><small>${aiText(c)}</small></td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td>No OxeAI deals in your name yet. Add an OxeAI product to a deal in the sales tool and it shows here.</td></tr></tbody>';
+  const g = S.v.some(x => x.d.once); $('aiNote').hidden = !g;
+  $('aiNote').textContent = 'Some OxeAI lines are marked as one-time in the sales tool. They are counted here as one month\'s fee. Set the billing on the deal\'s product line to change that.';
+  const P = Object.keys(X.rates.prices); if ($('aP').options.length !== P.length) $('aP').innerHTML = P.map(k => `<option>${esc(k)}</option>`).join('');
+  aiPlan();
+}
+function aiPlan() {
+  const R = D.oxeai.rates, fee = Math.round(num($('aN').value)) * (R.prices[$('aP').value] || 0) * R.usd, c = Engine.aiPay({ monthly: fee, year: 0, once: 0, term: 12, ref: $('aR').checked }, R, { plan: $('aB').value });
+  $('aOut').innerHTML = fee ? `<b class="fig">AED ${n0(c.total)}</b>${aiText(c)}, on ${c.year ? `AED ${n0(c.year)} for the year` : `AED ${n0(c.fee)} a month`} at list price.` : 'Type how many seats or subscribers.';
+}
+$('aiForm').oninput = aiPlan; $('aiForm').onsubmit = e => e.preventDefault();
+$('aiT').onchange = e => { const id = e.target.dataset.ai; if (!id) return; const p = aiMine(); (p.d ||= {})[id] = { plan: e.target.value }; p.at = Date.now(); plan(cur); save(); draw(); };
+function whatIf() {
+  const S = sums(cur), x = +$('wIn').value, list = [...S.won, ...S.exp];
+  const plus = calc(cur, [...list, { ex: x, tag: 'FULL', coll: 1 }]);
+  $('wOut').textContent = '+ AED ' + n0(plus.earned - S.all.earned);
+  $('wTxt').textContent = `from a sale of AED ${n0(x)} before VAT. ` + (target(cur) ? `It would take you to ${pct0(plus.attain)} of target.` : '');
+}
+function goal() {
+  const g = num($('gIn').value), S = sums(cur);
+  if (!g) { $('gOut').innerHTML = '<span class="hint">Type an amount and see the sales it takes.</span>'; return; }
+  const x = Engine.need([...S.won, ...S.exp], target(cur), D.rules, D.matrix, cur, g);
+  $('gOut').innerHTML = x === null ? 'That can\'t be worked out with these rules.' : x === 0 ? '<b>You\'re already there</b>with the deals ticked for this month.' : `<b>AED ${n0(Math.ceil(x / 100) * 100)} more in sales</b>before VAT, on top of the deals ticked for this month.`;
+}
+function pipe() {
+  const q = $('pq').value.toLowerCase().trim(), have = new Set(Object.values(plans).flatMap(p => (p.rows || []).map(r => r.id)));
+  const all = (D.pipeline || []).filter(d => !have.has(d.id)), hit = all.filter(d => !q || d.name.toLowerCase().includes(q))
+    .sort((a, b) => (b.won - a.won) || ((b.month === cur) - (a.month === cur)) || b.chance - a.chance || b.ex - a.ex);
+  const due = all.filter(d => d.month === cur && d.ex && d.chance >= .4);
+  $('pipeCard').hidden = !(D.pipeline || []).length;
+  $('pipeNote').innerHTML = `${all.length} open ${all.length === 1 ? 'deal' : 'deals'} from the CRM.` + (due.length ? ` <button class="link" type="button" id="due">Add the ${due.length === 1 ? 'one' : due.length} most likely to close in ${Engine.long(cur)}</button>` : '');
+  if (due.length) $('due').onclick = () => { due.forEach(addPipe); save(); draw(); toast(due.length + (due.length === 1 ? ' deal' : ' deals') + ' added'); };
+  $('pipe').innerHTML = hit.length ? `<thead><tr><th>Deal</th><th>Expected</th><th>Stage</th><th class="r">AED before VAT</th><th></th></tr></thead><tbody>` + hit.slice(0, more).map(d => `<tr><td>${esc(d.name)}</td><td>${d.month ? Engine.short(d.month) : 'No date'}</td><td>${d.won ? '<span class="pill ok">Closed in the CRM</span>' : esc(d.stage)}</td><td class="r num">${d.ex ? n0(d.ex) : 'No amount'}</td><td class="r"><button class="btn quiet small" type="button" data-add="${esc(d.id)}" aria-label="Add ${esc(d.name)}">Add</button></td></tr>`).join('') + '</tbody>'
+    + (hit.length > more ? `<tfoot><tr><td colspan="5"><button class="link" type="button" id="moreP">Show ${Math.min(20, hit.length - more)} more of ${hit.length - more}</button></td></tr></tfoot>` : '') : '<tbody><tr><td>No deal matches that search.</td></tr></tbody>';
+  if ($('moreP')) $('moreP').onclick = () => { more += 20; pipe(); };
+}
+function addPipe(d) { plan(cur).rows.push({ id: d.id, name: d.name, ex: d.ex, tag: d.tag, paid: 1, on: true, stage: d.stage }); }
+function months() {
+  const list = Array.from({ length: 8 }, (_, i) => Engine.add(NOW, i - 1)); if (!list.includes(cur)) cur < list[0] ? list.unshift(cur) : list.push(cur);
+  const v = list.map(m => { const s = sums(m); return { m, w: s.base.eligible, p: s.base.pending, e: Math.max(0, s.all.earned - s.base.earned), t: s.all.earned }; });
+  const top = Math.max(1, ...v.map(x => x.t)), ahead = v.filter(x => x.m >= NOW).reduce((a, x) => a + x.t, 0);
+  $('yearHead').textContent = ahead ? `AED ${n0(ahead)} from ${Engine.short(NOW)} on, if it all closes` : 'Month by month';
+  $('months').style.setProperty('--n', v.length);
+  $('months').innerHTML = v.map(x => `<button type="button" data-m="${x.m}" aria-pressed="${x.m === cur}"><span class="num">${x.t ? n0(x.t) : ''}</span><span class="col" style="margin-top:auto">${x.e ? `<i class="e" style="height:${Math.max(4, x.e / top * 100)}%"></i>` : ''}${x.p > .5 ? `<i class="p" style="height:${Math.max(4, x.p / top * 100)}%"></i>` : ''}${x.w > .5 ? `<i class="w" style="height:${Math.max(4, x.w / top * 100)}%"></i>` : ''}${x.t ? '' : '<i style="height:4px;background:var(--line)"></i>'}</span><small>${Engine.short(x.m)}</small></button>`).join('');
+}
+function past() {
+  const ms = [...new Set(D.deals.map(d => d.month))].filter(m => m && m <= NOW).sort().reverse();
+  $('pastCard').hidden = !ms.length;
+  $('past').innerHTML = '<thead><tr><th>Month</th><th class="r">Sales before VAT</th><th class="r">Of target</th><th class="r">Commission</th><th class="r">Pending</th><th class="r">Status</th></tr></thead><tbody>' + ms.map(m => { const c = calc(m, closed(m));
+    const s = c.pending < .005 ? (D.paid[m] ? '<span class="pill ok">Paid</span>' : '<span class="pill">Payable</span>') : c.eligible > 0 ? `<span class="pill warn">${D.paid[m] ? 'Paid, part pending' : 'Part pending'}</span>` : '<span class="pill warn">Pending</span>';
+    return `<tr><td>${Engine.long(m)}</td><td class="r num">${n0(c.sales)}</td><td class="r num">${target(m) ? pct0(c.attain) : ''}</td><td class="r num">${n2(c.earned)}</td><td class="r num">${c.pending < .005 ? '' : n2(c.pending)}</td><td class="r">${s}</td></tr>`; }).join('') + '</tbody>';
+}
+function rules(T) {
+  const R = D.rules, M = D.matrix, L = [
+    `You earn ${pc(R.base)} of your sales before VAT.`,
+    `Past target you also earn an extra ${pc(R.a1)} on sales from 100% to 130%, ${pc(R.a2)} from 130% to 150%, and ${pc(R.b)} above that.`,
+    R.thr > 0 ? `Commission starts once you reach ${pct0(R.thr)} of target in the month.` : 'There is no minimum to reach before commission starts.',
+    'Each month counts on its own, from the day the deal is closed.',
+    'No commission is paid until the customer pays. If they have paid half, half is payable and the rest stays pending.'];
+  if (M['TEAMING+']) L.push(`On your deal with a colleague you earn ${pct0(M['TEAMING+'].earn)} of the commission and all of the sale counts to your target.`);
+  if (M.TEAMING) L.push(`When you support a colleague's deal you earn ${pct0(M.TEAMING.earn)} of the commission and ${pct0(M.TEAMING.target)} of the sale counts to your target.`);
+  const X = D.oxeai && D.oxeai.rates;
+  if (X) L.push(`OxeAI on a monthly plan: ${pc(X.month.own)} of what the customer pays, for up to ${X.month.max} months. The same goes for seats, sign-ups through a partner's code and people who join through your own link.`,
+    `OxeAI with a year paid in advance: ${pc(X.year.own)}, paid to you in ${X.year.parts} monthly instalments. The contract must not allow cancelling and the full year must be paid. Otherwise it counts as monthly.`,
+    `When a referral partner introduced the OxeAI customer: ${pc(X.month.ref)} on monthly plans and ${pc(X.year.ref)} on a year in advance.`,
+    'Nothing is paid on OxeAI renewals, plan changes, or people who join on their own or through a company link.');
+  L.push(`Spare parts, repairs, warranty work${X ? ' and online payment links' : ', online payment links and OxeAI plans'} are outside this estimate, so don't add them.`);
+  $('rules').innerHTML = L.map(x => `<li>${esc(x)}</li>`).join('');
+}
+
+/* a rep's page: what the controls do */
+const find = id => plan(cur).rows.find(r => r.id === id);
+$('rows').onchange = e => { const t = e.target, s = t.dataset;
+  if (s.w) { const o = plan(cur).off, i = o.indexOf(s.w); i < 0 ? o.push(s.w) : o.splice(i, 1); }
+  if (s.t) find(s.t).on = t.checked;
+  if (s.a) find(s.a).ex = num(t.value);
+  if (s.r) find(s.r).tag = t.value;
+  if (s.p) find(s.p).paid = +t.value;
+  const k = Object.keys(s)[0], v = s[k]; save(); draw();
+  const again = [...$('rows').querySelectorAll(`[data-${k}]`)].find(x => x.dataset[k] === v); if (again && document.activeElement === document.body) again.focus(); };
+let undo = null;
+$('rows').onclick = e => { const b = e.target.closest('.x'); if (!b) return; const p = plan(cur), i = p.rows.findIndex(r => r.id === b.dataset.x); undo = [cur, i, p.rows[i]]; p.rows.splice(i, 1); save(); draw();
+  toast(''); $('toast').innerHTML = 'Deal removed. <button type="button" class="link" style="color:#fff">Undo</button>'; $('toast').querySelector('button').onclick = () => { const [m, k, r] = undo; cur = m; plan(m).rows.splice(k, 0, r); save(); draw(); $('toast').hidden = true; }; };
+$('addForm').onsubmit = e => { e.preventDefault(); const a = num($('fAmt').value); if (!a) { toast('Type the amount first'); $('fAmt').focus(); return; }
+  plan(cur).rows.push({ id: 'my:' + Date.now().toString(36), name: $('fName').value.trim() || 'New deal', ex: $('fVat').checked ? a / (1 + D.rules.vat) : a, tag: 'FULL', paid: 1, on: true });
+  $('fName').value = $('fAmt').value = ''; $('fVat').checked = false; save(); draw(); $('fName').focus(); };
+$('quick').innerHTML = [50000, 100000, 150000, 300000].map(v => `<button type="button" data-q="${v}">AED ${n0(v)}</button>`).join('');
+$('quick').onclick = e => { const b = e.target.closest('button'); if (b) { $('fAmt').value = n0(+b.dataset.q); $('fAmt').focus(); } };
+$('pipe').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const d = D.pipeline.find(x => x.id === b.dataset.add); addPipe(d); save(); draw(); toast(d.name + ' added to ' + Engine.long(cur)); };
+$('pq').oninput = () => { more = 12; pipe(); };
+$('wIn').oninput = whatIf; $('gIn').oninput = goal;
+const go = m => { cur = m; draw(); };
+$('prev').onclick = () => go(Engine.add(cur, -1)); $('next').onclick = () => go(Engine.add(cur, 1));
+$('months').onclick = e => { const b = e.target.closest('button'); if (b) { go(b.dataset.m); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } };
+$('copy').onclick = async () => { const S = sums(cur), t = [`${Engine.long(cur)}: estimated commission AED ${n0(S.all.earned)} (${pct0(S.all.attain)} of target)`, `${D.paid[cur] ? 'Paid' : 'Payable'}: AED ${n0(S.base.eligible)}. Pending until the customer pays: AED ${n0(S.base.pending)}`, ...S.won.map(d => `Closed: ${d.cust}, AED ${n0(d.ex)}`), ...expected(cur).filter(r => r.on).map(r => `Expected: ${r.name}, AED ${n0(r.ex)}`), ...(D.oxeai ? aiSums(D.oxeai).v.filter(x => x.d.month === cur).map(x => `OxeAI: ${x.d.name}, commission up to AED ${n0(x.c.total)}`) : []), 'Amounts are before VAT. Estimate only.'].join('\n');
+  try { await navigator.clipboard.writeText(t); toast('Summary copied'); } catch (e) { toast('Copying is not allowed in this browser'); } };
+
+/* ---------- the manager's page ---------- */
+async function openTeam() {
+  const [fin, cfg, deals, prods] = await Promise.all([readFrom(CFG.DATA, CFG.FINANCE), readFrom(CFG.DATA, CFG.CRM + 'config.json'), readFrom(CFG.DATA, CFG.CRM + 'deals.json'), readFrom(CFG.DATA, CFG.CRM + 'products.json').catch(() => [])]);
+  let set = {}; try { set = await readMine(CFG.FOLDER + '/manager settings.json'); } catch (e) { if (e.status !== 404) throw e; }
+  team = { fin, cfg, rows: rowsOf(deals), prods: rowsOf(prods), set: set.reps || {}, ai: set.oxeai || null };
+  showTeam();
+}
+const people = () => team.fin.commission.REPS.map(r => { const o = (team.cfg.owners || []).find(o => o.name.trim().split(/\s+/)[0].toLowerCase() === r.name.toLowerCase()); return { r, mail: o ? o.email.toLowerCase() : '', id: o ? o.id : '', name: o ? o.name : r.name }; });
+const setOf = p => team.set[p.mail] || {};
+const targetsOf = p => { const s = setOf(p), t = [{ from: '', target: p.r.target }]; if (s.target) t.push({ from: s.from || NOW, target: s.target }); return t; };
+const partner = p => !!team.ai && (team.ai.partners || []).includes(p.mail);
+const packOf = p => Engine.pack(team.fin, team.cfg, team.rows, p.r, p.mail, p.id, targetsOf(p), { prods: team.prods, ai: partner(p) ? null : team.ai, signed: !!setOf(p).ai });
+function showTeam() {
+  $('gate').hidden = true; $('app').hidden = false; $('rep').hidden = true; $('team').hidden = false; bar(); drawTeam(); scrollTo(0, 0);
+  $('freshM').textContent = 'Read just now from the finance tool and the CRM';
+}
+/* everyone's commission for one month, or a whole year added up month by month */
+let ov = NOW;
+const CHANCE = .4;
+function oneMonth(k, m) {
+  const list = k.deals.filter(d => d.month === m), T = Engine.targetFor(k.targets, m), run = l => Engine.month(l, T, k.rules, k.matrix, m), c = run(list);
+  const likely = m < NOW ? [] : k.pipeline.filter(d => d.month === m && d.ex && d.chance >= CHANCE).map(d => ({ ex: d.ex, tag: d.tag, coll: 1 }));
+  return { ...c, T, n: list.length, likely: likely.length, more: likely.length ? run([...list, ...likely]).earned - c.earned : 0, payable: k.paid[m] ? 0 : c.eligible, paid: k.paid[m] ? c.eligible : 0 };
+}
+function overview() {
+  const packs = people().map(packOf), every = ov === 'all', year = every || ov.length === 4;
+  const all = [...new Set([...packs.flatMap(k => k.deals.map(d => d.month)), NOW, ...Array.from({ length: 7 }, (_, i) => Engine.add(NOW, i))])].filter(Boolean).sort().reverse();
+  const years = [...new Set(all.map(m => m.slice(0, 4)))];
+  $('ovSel').innerHTML = `<option value="all" ${every ? 'selected' : ''}>All months</option>` + years.map(y => `<option value="${y}" ${ov === y ? 'selected' : ''}>All of ${y}</option>`).join('') + all.map(m => `<option value="${m}" ${ov === m ? 'selected' : ''}>${Engine.long(m)}</option>`).join('');
+  $('ovHead').textContent = every ? 'All months' : year ? ov : Engine.long(ov);
+  const ms = every ? all : year ? all.filter(m => m.startsWith(ov)) : [ov], add = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const rows = packs.map((k, i) => { const c = ms.map(m => oneMonth(k, m)); return { k, i, sales: add(c, x => x.sales), tgt: add(c, x => x.tgt), T: year ? 0 : c[0].T, n: add(c, x => x.n), earned: add(c, x => x.earned), payable: add(c, x => x.payable), pending: add(c, x => x.pending), paid: add(c, x => x.paid), more: add(c, x => x.more), likely: add(c, x => x.likely) }; });
+  const ahead = ms.some(m => m >= NOW);
+  $('ovNote').textContent = 'From the finance tool. Commission is payable once the customer has paid. Until then it is pending.' + (ahead ? ` The last column adds what the CRM's open deals could bring, for those with a stage chance of ${pct0(CHANCE)} or more.` : '');
+  const sum = f => add(rows, f);
+  $('ovT').innerHTML = `<thead><tr><th>Person</th><th class="r">Sales before VAT</th>${year ? '' : '<th class="r">Of target</th>'}<th class="r">Commission</th><th class="r">Payable now</th><th class="r">Pending</th><th class="r">Marked paid</th>${ahead ? '<th class="r">Likely to add</th>' : ''}<th></th></tr></thead><tbody>` + rows.map(x => `<tr><td data-l=""><strong style="font-weight:500">${esc(people()[x.i].name)}</strong><small>${x.n} ${x.n === 1 ? 'deal' : 'deals'} closed</small></td>
+    <td class="r num" data-l="Sales before VAT">${n0(x.sales)}</td>${year ? '' : `<td class="r num" data-l="Of target">${x.T ? pct0(x.tgt / x.T) + '<small>of ' + n0(x.T) + '</small>' : 'No target'}</td>`}
+    <td class="r num" data-l="Commission"><strong style="font-weight:500">${n0(x.earned)}</strong></td><td class="r num" data-l="Payable now">${n0(x.payable)}</td><td class="r num" data-l="Pending">${x.pending > .5 ? `<span class="pill warn">${n0(x.pending)}</span>` : '0'}</td><td class="r num" data-l="Marked paid">${n0(x.paid)}</td>
+    ${ahead ? `<td class="r num" data-l="Likely to add">${x.likely ? '+ ' + n0(x.more) + `<small>${x.likely} open ${x.likely === 1 ? 'deal' : 'deals'}</small>` : '0'}</td>` : ''}<td class="r" data-l=""><button class="link" type="button" data-see="${x.i}">See their page</button></td></tr>`).join('')
+    + `</tbody><tfoot><tr><td data-l="">Whole team</td><td data-l=""></td>${year ? '' : '<td data-l=""></td>'}<td class="r num" data-l="Commission">${n0(sum(x => x.earned))}</td><td class="r num" data-l="Payable now">${n0(sum(x => x.payable))}</td><td class="r num" data-l="Pending">${n0(sum(x => x.pending))}</td><td class="r num" data-l="Marked paid">${n0(sum(x => x.paid))}</td>${ahead ? `<td class="r num" data-l="Likely to add">+ ${n0(sum(x => x.more))}</td>` : ''}<td data-l=""></td></tr></tfoot>`;
+  /* every closed deal whose customer still owes something, whatever month is picked above */
+  const W = packs.flatMap((k, i) => Engine.money(k).waits.map(x => ({ ...x, who: people()[i].name }))).sort((a, b) => b.pending - a.pending);
+  $('teamW').innerHTML = W.length ? '<thead><tr><th>Customer</th><th>Person</th><th>Closed</th><th>Paid so far</th><th class="r">Pending commission</th></tr></thead><tbody>' + W.map(x => `<tr><td>${esc(x.d.cust)}</td><td>${esc(x.who)}</td><td>${x.d.month ? Engine.short(x.d.month) : 'No month'}</td><td><span class="pill warn">${waitText(x.share)}</span></td><td class="r num">AED ${n2(x.pending)}</td></tr>`).join('') + `</tbody><tfoot><tr><td>All of it</td><td></td><td></td><td></td><td class="r num">AED ${n2(add(W, x => x.pending))}</td></tr></tfoot>` : '<tbody><tr><td>Nothing is pending. Every customer has paid.</td></tr></tbody>';
+  aiTeam(packs);
+  /* the finance tool keeps the customer's payment in two places; say where they differ */
+  const odd = people().flatMap((p, i) => (p.r.deals || []).map((d, j) => ({ d, j })).filter(({ d, j }) => { const x = packs[i].deals.find(z => z.id === (d.hsId || 'fin:' + j)); return !!x && !packs[i].paid[x.month] && Engine.received(team.fin, p.r, d) > Engine.paidShare(x) + .001; }).map(({ d }) => d.cust + ' (' + p.name + ')'));
+  $('teamOdd').hidden = !odd.length;
+  $('teamOdd').textContent = odd.length ? `In the finance tool, ${odd.length === 1 ? 'this deal is' : 'these deals are'} ticked as paid under Receivables but not as collected under Commission: ${odd.join(', ')}. The commission stays pending until you tick collected there.` : '';
+}
+/* OxeAI for the whole team */
+function aiTeam(packs) {
+  $('aiTeam').hidden = !team.ai; if (!team.ai) return;
+  const L = packs.map((k, i) => ({ p: people()[i], X: k.oxeai })).filter(x => x.X).map(x => ({ ...x, S: aiSums(x.X) })), sum = f => L.reduce((t, x) => t + x.S[f], 0);
+  $('aiS').innerHTML = '<thead><tr><th>Person</th><th class="r">Payable</th><th class="r">Pending</th><th class="r">If open deals close</th></tr></thead><tbody>' + L.map(({ p, X, S }) => `<tr><td data-l=""><strong style="font-weight:500">${esc(p.name)}</strong><small>${S.won} closed, ${S.open} open${X.signed ? '' : '. <span class="pill warn">Agreement not signed</span>'}</small></td><td class="r num" data-l="Payable">${n0(S.payable)}</td><td class="r num" data-l="Pending">${n0(S.pending)}</td><td class="r num" data-l="If open deals close">${S.more ? '+ ' + n0(S.more) : '0'}</td></tr>`).join('')
+    + `</tbody><tfoot><tr><td data-l="">Whole team</td><td class="r num" data-l="Payable">${n0(sum('payable'))}</td><td class="r num" data-l="Pending">${n0(sum('pending'))}</td><td class="r num" data-l="If open deals close">+ ${n0(sum('more'))}</td></tr></tfoot>`;
+  const all = L.flatMap(({ p, S }) => S.v.map(x => ({ ...x, p })));
+  $('aiL').innerHTML = all.length ? '<thead><tr><th>OxeAI deal</th><th>Person</th><th>Closes</th><th class="r">Commission</th></tr></thead><tbody>' + all.map(({ p, d, c }) => `<tr><td data-l=""><strong style="font-weight:500">${esc(d.name)}</strong><small>${aiFee(d) || 'No price yet'}${d.once ? ', marked as one-time in the sales tool' : ''}</small></td><td data-l="Person">${esc(p.name)}</td><td data-l="Closes">${d.month ? Engine.short(d.month) : 'No date'}<small>${esc(d.stage)}</small></td><td class="r num" data-l="Commission"><strong style="font-weight:500">AED ${n0(c.total)}</strong><small>${aiText(c)}</small></td></tr>`).join('') + '</tbody>' : '<tbody><tr><td>No OxeAI deals in the team\'s names yet.</td></tr></tbody>';
+  const ids = new Set(L.map(x => x.p.id)), out = (team.cfg.owners || []).filter(o => !ids.has(o.id)).flatMap(o => Engine.aiDeals(team.cfg, team.rows, team.prods, o.id).map(d => `${d.name} (${o.name})`));
+  $('aiOdd').hidden = !out.length;
+  $('aiOdd').textContent = out.length ? `No commission is counted on ${out.join(', ')}. The agreement covers employees, not partners. If someone in the team should earn it, change the owner of the deal in the sales tool.` : '';
+}
+$('ovSel').onchange = e => { ov = e.target.value; overview(); };
+$('ovT').onclick = e => { const b = e.target.closest('[data-see]'); if (!b) return; D = packOf(people()[b.dataset.see]); plans = {}; showRep(true); };
+function drawTeam() {
+  overview();
+  const from = Array.from({ length: 14 }, (_, i) => Engine.add(NOW, i - 6));
+  $('teamT').innerHTML = `<thead><tr><th></th><th>Person</th><th class="r">Target in finance</th><th>New target</th><th>From</th>${team.ai ? '<th>OxeAI agreement</th>' : ''}</tr></thead><tbody>` + people().map((p, i) => {
+    const s = setOf(p), f = s.from || NOW;
+    return `<tr><td data-l=""><input class="tick" type="checkbox" data-i="${i}" data-k="on" ${s.on ? 'checked' : ''} ${p.mail && p.mail !== CFG.OWNER ? '' : 'disabled'} aria-label="Give ${esc(p.name)} access"></td>
+    <td data-l=""><strong style="font-weight:500">${esc(p.name)}</strong><small>${esc(p.mail || 'No CRM account found')}${s.sharedAt ? '. Shared ' + esc(new Date(s.sharedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) : ''}</small></td>
+    <td class="r num" data-l="Target in finance">${n0(p.r.target)}</td>
+    <td data-l="New target"><input type="text" inputmode="decimal" class="num" data-i="${i}" data-k="target" value="${s.target ? n0(s.target) : ''}" placeholder="No change" aria-label="New target for ${esc(p.name)}"></td>
+    <td data-l="From"><select data-i="${i}" data-k="from" aria-label="New target for ${esc(p.name)} starts in">${[...new Set([...from, f])].sort().map(m => `<option value="${m}" ${m === f ? 'selected' : ''}>${Engine.short(m)}</option>`).join('')}</select></td>${team.ai ? `<td data-l="OxeAI agreement">${partner(p) ? 'Partner, not covered' : `<label class="chk"><input class="tick" type="checkbox" data-i="${i}" data-k="ai" ${s.ai ? 'checked' : ''}>Signed</label>`}</td>` : ''}</tr>`; }).join('') + '</tbody>';
+  const on = people().filter(p => setOf(p).on), stop = people().filter(p => !setOf(p).on && setOf(p).sharedAt);
+  $('teamNote').textContent = on.length || stop.length ? 'Nothing changes for the team until you press the button. Press it again whenever the finance figures change.' : 'Tick at least one person to start. Nobody is told automatically.';
+  $('pub').disabled = !(on.length || stop.length);
+}
+$('teamT').onchange = e => { const { i, k } = e.target.dataset, p = people()[i]; if (!p) return; const s = team.set[p.mail] = { ...setOf(p) };
+  s[k] = k === 'on' || k === 'ai' ? e.target.checked : k === 'target' ? num(e.target.value) : e.target.value; drawTeam(); };
+$('back').onclick = () => { viewing = false; showTeam(); };
+const ask = (h, body, yes) => new Promise(ok => { $('askH').textContent = h; $('askB').innerHTML = body; $('askY').textContent = yes; const end = v => { $('ask').close(); ok(v); }; $('askY').onclick = () => end(true); $('askN').onclick = () => end(false); $('ask').oncancel = () => ok(false); $('ask').showModal(); });
+
+const mailsOf = p => [p.grantedToV2, p.grantedTo, ...(p.grantedToIdentitiesV2 || []), ...(p.grantedToIdentities || [])].flatMap(g => [g && g.user && g.user.email, g && g.siteUser && g.siteUser.email]).filter(Boolean).map(x => x.toLowerCase());
+const others = (perms, mail) => perms.filter(p => !(p.roles || []).includes('owner')).filter(p => { const m = mailsOf(p); return !(m.length && m.every(x => x === mail || x === CFG.OWNER)); });
+async function shareOne(p) {
+  const path = CFG.FOLDER + '/' + keyOf(p.mail) + '.json', item = await writeMine(path, packOf(p)), url = `/me/drive/items/${item.id}`;
+  let perms = (await graph(url + '/permissions')).value;
+  if (!perms.some(x => mailsOf(x).includes(p.mail))) {
+    await graph(url + '/invite', { method: 'POST', body: JSON.stringify({ recipients: [{ email: p.mail }], roles: ['read'], requireSignIn: true, sendInvitation: false }) });
+    perms = (await graph(url + '/permissions')).value;
+  }
+  if (!perms.some(x => mailsOf(x).includes(p.mail))) return [false, 'the file is saved, but their access could not be confirmed'];
+  const extra = others(perms, p.mail);
+  return extra.length ? [false, 'shared, but someone else can also open the file. Check its sharing in your OneDrive, folder ' + CFG.FOLDER] : [true, 'updated. Only you and ' + p.r.name + ' can open the file'];
+}
+async function stopOne(p) {
+  const item = await graph(`/me/drive/root:/${at(CFG.FOLDER + '/' + keyOf(p.mail) + '.json')}`);
+  for (const x of (await graph(`/me/drive/items/${item.id}/permissions`)).value) if (!(x.roles || []).includes('owner')) await graph(`/me/drive/items/${item.id}/permissions/${x.id}`, { method: 'DELETE' });
+  return [true, 'can no longer open their file'];
+}
+$('pub').onclick = async () => {
+  const on = people().filter(p => setOf(p).on), stop = people().filter(p => !setOf(p).on && setOf(p).sharedAt);
+  const li = l => '<ul>' + l.map(p => `<li>${esc(p.name)}, ${esc(p.mail)}</li>`).join('') + '</ul>';
+  const yes = await ask(on.length ? 'Share these figures?' : 'Stop access?', (on.length ? `<p>Each person below can read their own file: target, closed deals, commission, open deals and the OxeAI rates. Nobody gets another person's file.</p>${li(on)}` : '') + (stop.length ? `<p>These people lose access to theirs:</p>${li(stop)}` : ''), on.length ? 'Share' : 'Stop access');
+  if (!yes) return;
+  $('pub').disabled = true; $('pub').textContent = 'Working'; $('resCard').hidden = false; $('res').innerHTML = '';
+  for (const [list, fn] of [[on, shareOne], [stop, stopOne]]) for (const p of list) {
+    let r; try { r = sample ? [true, fn === shareOne ? 'would be updated and shared. This is a sample, so nothing was sent' : 'would lose access. This is a sample'] : await fn(p); } catch (e) { r = [false, 'not done. ' + e.message]; }
+    if (r[0]) team.set[p.mail].sharedAt = fn === shareOne ? new Date().toISOString() : '';
+    $('res').insertAdjacentHTML('beforeend', `<li style="margin-bottom:8px"><span class="pill ${r[0] ? 'ok' : 'warn'}">${r[0] ? 'Done' : 'Check'}</span> ${esc(p.name)}: ${esc(r[1])}.</li>`);
+  }
+  if (!sample) try { await writeMine(CFG.FOLDER + '/manager settings.json', { app: 'corev-commission-settings', reps: team.set, ...(team.ai ? { oxeai: team.ai } : {}) }); } catch (e) { toast('Your ticks and targets could not be saved'); }
+  $('pub').textContent = 'Update and share'; drawTeam();
+};
+
+/* ---------- sample figures ---------- */
+function makeSample() {
+  const m = n => { const [y, k] = Engine.add(NOW, n).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][k - 1] + '/' + y.slice(2); }, g = x => x / .95, d = (cust, ex, n, coll, tag = 'FULL', i) => ({ cust, gross: g(ex), month: m(n), coll, tag, hsId: 'crm:' + i, plan: [] });
+  const fin = { commission: { RULES: SAMPLE_RULES, MATRIX: { FULL: { target: 1, earn: 1 }, 'TEAMING+': { target: 1, earn: .7 }, HALF: { target: .5, earn: .5 }, TEAMING: { target: .3, earn: .3 } },
+    REPS: [{ name: 'Layla', target: 200000, deals: [d('Palm Physio', 62000, 0, 1, 'FULL', 1), d('Harbour Gym', 48000, 0, .5, 'FULL', 2), d('Marina Clinic', 231000, -1, 1, 'FULL', 3), d('Oasis Hotel', 118000, -2, 1, 'TEAMING+', 4), d('Dune Fitness', 74000, -4, 1, 'FULL', 5)] }, { name: 'Omar', target: 240000, deals: [d('Falcon Academy', 156000, 0, .2, 'FULL', 6), d('Oasis Hotel', 118000, -2, 1, 'TEAMING', 4)] }], PAYOUTS: { Layla: { [m(-1)]: true, [m(-2)]: true, [m(-4)]: true }, Omar: {} } } };
+  const S = [['a', 'Discovery', .2, 'open'], ['b', 'Demo completed', .4, 'open'], ['c', 'Proposal submitted', .6, 'open'], ['d', 'Committed', .9, 'open'], ['w', 'Closed won', 1, 'won']].map(([id, label, probability, kind]) => ({ id, label, probability, kind }));
+  const o = (i, name, amount, n, stageId, ownerId = 'L', c = []) => ({ id: 's' + i, name, amount, closeDate: Engine.add(NOW, n) + '-20', stageId, ownerId, collaboratorIds: c });
+  const ai = (i, name, qty, billing, n, stageId, ownerId) => ({ ...o(i, name, qty * 73 * 12, n, stageId, ownerId), items: [{ productId: 'ai', name: 'OxeAI Pro', qty, unitPrice: 73, billing }] });
+  return { fin, cfg: { stages: S, owners: [{ id: 'L', name: 'Layla Sample', email: 'layla@example.com' }, { id: 'O', name: 'Omar Sample', email: 'omar@example.com' }] }, set: { 'layla@example.com': { ai: true } }, prods: [{ id: 'ai', sku: 'OXEAI-PRO', name: 'OxeAI Pro', billing: 'monthly', line: 'oxeai' }],
+    ai: { rates: { month: { own: .05, ref: .02, max: 4 }, year: { own: .06, ref: .03, parts: 12 }, usd: 3.6725, prices: { Core: 10, Pro: 20 } }, partners: [] },
+    rows: [o(1, 'Creek Wellness Centre', 96000, 0, 'd'), o(2, 'Skyline Residences gym', 185000, 1, 'c'), o(3, 'Al Noor Rehab', 142000, 1, 'c', 'L', ['O']), o(4, 'Villa in Jumeirah', 58000, 0, 'c'), o(5, 'Northside School', 210000, 2, 'b'), o(6, 'Coral Beach Hotel', 260000, 3, 'a'), o(7, 'Summit Sports Lab', 88000, 2, 'b'), o(8, 'City Padel Club', 124000, 4, 'a', 'O', ['L']), o(9, 'Garden Towers', 310000, 1, 'c', 'O'), ai(10, 'Pearl Rehab, OxeAI', 150, 'monthly', 0, 'c', 'L'), ai(11, 'Bay Wellness, OxeAI', 80, 'monthly', 1, 'b', 'O')] };
+}
+function startSample() {
+  sample = true; team = makeSample(); D = packOf(people()[0]); plans = local();
+  if (!Object.keys(plans).length) { cur = NOW; const p = i => addPipe(D.pipeline.find(x => x.id === 'crm:s' + i)); p(1); cur = Engine.add(NOW, 1); p(2); p(3); }
+  showRep(false);
+}
+$('trysample').onclick = startSample;
+$('swap').onclick = () => { if ($('team').hidden) showTeam(); else { D = packOf(people()[0]); plans = local(); showRep(false); } };
+$('signin').onclick = signIn;
+document.querySelectorAll('.out').forEach(b => b.onclick = () => {
+  if (app && me) { const a = app.getActiveAccount(); app.setActiveAccount(null); try { Object.keys(localStorage).filter(k => a && k.includes(a.homeAccountId)).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  me = D = team = null; sample = false; plans = {}; app = null; $('res').innerHTML = ''; $('resCard').hidden = true; $('app').hidden = true; $('gate').hidden = false; scrollTo(0, 0);
+});
+/* coming back from a sign-in on a phone, where the page itself leaves and returns */
+if (document.documentElement.dataset.sample) startSample();
+else if (inPopup() && returned()) waitInPopup();
+else if (returned()) signIn();
+}
+</script>
+</body>
+</html>
