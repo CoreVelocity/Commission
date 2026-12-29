@@ -391,7 +391,7 @@ const Engine = (() => {
    OneDrive and shares each one. Access is decided by Microsoft:
    a rep's account can open only the file shared with that rep.
    ============================================================ */
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const CFG = {
   clientId: 'cd1b7f5f-5ff9-4066-ab4f-06f270a94fcb',
   authority: 'https://login.microsoftonline.com/core-velocity.com',
@@ -471,7 +471,17 @@ async function readRepFile(mail) {
 }
 
 /* ---------- opening ---------- */
+/* Microsoft's sign-in window comes back to this same page. The page that opened it reads the
+   answer from the window's address, so inside that window this page must leave the address alone. */
+const inPopup = () => !!window.opener && window.opener !== window && /^msal\./.test(window.name);
+const returned = () => /[#&?](code|error)=/.test(location.hash);
+function waitInPopup() {
+  const acts = document.querySelector('.gate .acts'); acts.hidden = true;
+  $('gateErr').textContent = 'Finishing your sign-in. This window closes by itself.'; $('gateErr').hidden = false;
+  setTimeout(() => { $('gateErr').textContent = 'You can close this window and go back to CoreV Commission, or sign in again here.'; acts.hidden = false; }, 20000);
+}
 async function signIn() {
+  if (inPopup()) { window.name = ''; history.replaceState(null, '', location.pathname + location.search); }
   const b = $('signin'); b.disabled = true; b.textContent = 'Signing in'; $('gateErr').hidden = true;
   try {
     if (document.documentElement.dataset.sample) throw new Error('This is the copy for trying the tool. Sign-in works once the tool is on its own address.');
@@ -485,6 +495,7 @@ async function signIn() {
   } catch (e) {
     app && app.setActiveAccount && !me && app.setActiveAccount(null);
     $('gateErr').textContent = /user_cancelled|cancel/i.test(e.errorCode || '') ? 'The sign-in window was closed. Press Sign in to try again.'
+      : /interaction_in_progress/i.test(e.errorCode || '') ? 'A sign-in is already open in another window. Finish it there, or reload this page and try again.'
       : /AADSTS50011|redirect/i.test(e.message || '') ? 'This page\'s address still has to be added to the CoreV sign-in settings in Microsoft. Ask Ahmed.' : (e.message || 'Something went wrong. Try again.');
     $('gateErr').hidden = false;
   }
@@ -791,7 +802,8 @@ document.querySelectorAll('.out').forEach(b => b.onclick = () => {
 });
 /* coming back from a sign-in on a phone, where the page itself leaves and returns */
 if (document.documentElement.dataset.sample) startSample();
-else if (/[#&?](code|error)=/.test(location.hash)) signIn();
+else if (inPopup() && returned()) waitInPopup();
+else if (returned()) signIn();
 }
 </script>
 </body>
